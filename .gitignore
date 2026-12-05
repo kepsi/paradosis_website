@@ -10,8 +10,8 @@ ehthumbs.db
 *.swp
 *~
 
-# Claude Code local settings
-.claude/settings.local.json
+# Claude Code local settings and preview config
+.claude/
 
 # Drafts, exports and scratch work kept out of the published site
 drafts/

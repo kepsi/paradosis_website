@@ -1,7 +1,8 @@
-# Paradosis · Findaphage — slide deck
+# Paradosis · Findaphage — reading deck
 
-The slide deck for **Paradosis / Findaphage**, published as a static website at
-**[paradosis.net](http://paradosis.net/)** via GitHub Pages.
+The reading deck for **findaphage.com**, the phage-search service being built by
+**Paradosis Ltd**. It is published as a static website at **[paradosis.net](http://paradosis.net/)**
+via GitHub Pages. It is written to be read on its own, without a presenter.
 
 The deck explains why a searchable, shared catalogue of bacteriophages is needed:
 
@@ -9,25 +10,52 @@ The deck explains why a searchable, shared catalogue of bacteriophages is needed
 - **Nature's answer:** phages, viruses that kill only their target bacteria, which the West set aside about 80 years ago.
 - **How phage therapy works:** match, attach and inject, multiply, burst and repeat.
 - **Where phages are kept:** labs around the world isolate and store them.
-- **The problem behind the problem:** the phages can't reach the patients who need them. They aren't searchable, no record travels with them, there's no credit or payment, and every patient use needs its own approval.
-- …and the proposed solution, with sources (38 slides in all).
+- **The problem behind the problem:** the phages can't reach the patients who need them.
+- **What we build:** findaphage.com, its phage passport, the market, the business model, the investment round and the team.
+- **Appendix:** roadmap, the lab view, and sources.
+
+## Two versions
+
+| Who opens it            | What they get                                                    |
+|-------------------------|------------------------------------------------------------------|
+| Computer or tablet      | `index.html`: the original 19 slides at 1920 × 1080, scaled to fit. |
+| Phone                   | `mobile.html`: the same content as 33 shorter slides, laid out for a phone held sideways. Crowded slides are split in two, and you move through them by swiping. |
+
+`index.html` sends phones to `mobile.html`. A phone is a touch screen whose short side is
+540 px or less. A link to `index.html#5` opens the matching phone slide. To see the
+full-size slides on a phone, open `index.html?full`. `mobile.html` links to it at the end
+and on its "turn your phone sideways" screen.
+
+Both pages have `<meta name="robots" content="noindex">`, which keeps them out of search
+results. Anyone with the link can still open them.
 
 ## Repository layout
 
-| File         | Purpose                                                                 |
-|--------------|-------------------------------------------------------------------------|
-| `index.html` | The whole deck in one self-contained HTML file (styles, scripts and images are inlined; only Google Fonts load from outside). |
-| `CNAME`      | The custom domain (`paradosis.net`) for GitHub Pages.                   |
+| File                              | Purpose |
+|-----------------------------------|---------|
+| `index.html`                      | The full deck, exported as one self-contained HTML file. |
+| `mobile.html`                     | Phone (landscape) version, hand-built. Slides are laid out on an 880 × 400 canvas and scaled to the screen. |
+| `assets/world-map.svg`            | Map used by `mobile.html` (taken from `index.html`). |
+| `assets/phage-animation.html`     | The "how a phage kills a bacterium" animation, run in a sandboxed frame by `mobile.html`. |
+| `assets/phage-animation-still.png`| Still frame shown when motion is reduced or before the animation loads. |
+| `CNAME`                           | The custom domain (`paradosis.net`) for GitHub Pages. |
 
 ## Viewing locally
 
-Open `index.html` in a browser. No build step or server is needed.
+Open `index.html` or `mobile.html` in a browser. To try the phone version in a desktop
+browser, open `mobile.html` directly, or use the browser's device toolbar.
 
 ## Updating the deck
 
-1. Export the new version of the deck as a single HTML file.
-2. Replace `index.html` with it (keep the file name).
-3. Commit and push to `main`. GitHub Pages redeploys automatically within a minute or two.
+1. Export the new version of the deck as a single HTML file and save it as `index.html`.
+2. **Re-add the two lines under `<meta charset="utf-8">`.** A fresh export drops them.
+   Copy them from the previous `index.html` in git (`git show HEAD:index.html | head -6`):
+   - `<meta name="robots" content="noindex">`
+   - the short `<script>` that sends phones to `mobile.html`
+3. **Update `mobile.html` to match.** The phone version is written by hand, so text changes in
+   the deck have to be made there too. Each phone slide has a `data-d="N"` attribute that marks
+   where desktop slide N starts.
+4. Commit and push to `main`. GitHub Pages redeploys automatically within a minute or two.
 
 ## Deployment
 
