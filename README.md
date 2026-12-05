@@ -19,12 +19,12 @@ The deck explains why a searchable, shared catalogue of bacteriophages is needed
 | Who opens it            | What they get                                                    |
 |-------------------------|------------------------------------------------------------------|
 | Computer or tablet      | `index.html`: the original 19 slides at 1920 × 1080, scaled to fit. |
-| Phone                   | `mobile.html`: the same content as 33 shorter slides, laid out for a phone held sideways. Crowded slides are split in two, and you move through them by swiping. |
+| Phone                   | `mobile.html`: the same content as 39 slides redesigned for a phone held upright. Crowded slides are split, the text fills the screen width, and readers swipe up to move on. |
 
 `index.html` sends phones to `mobile.html`. A phone is a touch screen whose short side is
 540 px or less. A link to `index.html#5` opens the matching phone slide. To see the
 full-size slides on a phone, open `index.html?full`. `mobile.html` links to it at the end
-and on its "turn your phone sideways" screen.
+and on its "turn your phone upright" screen.
 
 Both pages have `<meta name="robots" content="noindex">`, which keeps them out of search
 results. Anyone with the link can still open them.
@@ -34,10 +34,11 @@ results. Anyone with the link can still open them.
 | File                              | Purpose |
 |-----------------------------------|---------|
 | `index.html`                      | The full deck, exported as one self-contained HTML file. |
-| `mobile.html`                     | Phone (landscape) version, hand-built. Slides are laid out on an 880 × 400 canvas and scaled to the screen. |
+| `mobile.html`                     | Phone (portrait) version, hand-built. Each slide's content is a 400 px column zoomed to the screen width (and shrunk only if it would not fit the height); the footer sits at the bottom of the screen. |
 | `assets/world-map.svg`            | Map used by `mobile.html` (taken from `index.html`). |
 | `assets/phage-animation.html`     | The "how a phage kills a bacterium" animation, run in a sandboxed frame by `mobile.html`. |
 | `assets/phage-animation-still.png`| Still frame shown when motion is reduced or before the animation loads. |
+| `assets/qr-*.svg`                 | The QR codes for paradosis.net and for emailing the founder. |
 | `CNAME`                           | The custom domain (`paradosis.net`) for GitHub Pages. |
 
 ## Viewing locally

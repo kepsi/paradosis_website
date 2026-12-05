@@ -10,170 +10,161 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <!--
-  Phone (landscape) version of index.html.
-  Slides are laid out on an 880 × 400 canvas and scaled to fit the screen.
-  Keep the text in step with index.html when the deck changes.
+  Phone (portrait) version of index.html.
+  Each slide's content is laid out in a 400px-wide column and zoomed to the
+  screen width (shrunk only if it would not fit the height). The footer sits
+  at the bottom of the screen. Keep the text in step with index.html.
 -->
 <style>
 :root{
-  --teal-bg:#0b3b39; --teal:#0f4c4a; --teal-2:#1d5f5b; --cream:#f6f4ee; --alt:#eceae3; --paper:#fbfaf6;
+  --teal-bg:#0b3b39; --teal:#0f4c4a; --cream:#f6f4ee; --alt:#eceae3; --paper:#fbfaf6;
   --gold:#e9b949; --gold-text:#8c6420; --gold-mid:#b8893b;
   --ink:#1c2b2a; --body:#4a5856; --rule:#dad5c8; --mint:#c9d8d5; --mint-2:#9dbdb8;
   --serif:"Cormorant Garamond",Georgia,serif; --sans:"IBM Plex Sans",Arial,system-ui,sans-serif;
-  --s:1;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#000;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;height:100%;background:var(--teal-bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font-family:var(--sans);overflow:hidden}
 
-/* Deck: native horizontal swipe with snapping */
-.deck{position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* Deck: vertical swipe, one slide per screen */
+.deck{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .deck::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;overflow:hidden;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.fit{flex:none;position:relative;width:calc(880px*var(--s));height:calc(400px*var(--s))}
-.canvas{position:absolute;left:0;top:0;width:880px;height:400px;transform:scale(var(--s));transform-origin:0 0;padding:26px 40px 44px;display:flex;flex-direction:column}
+.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:18px 0 6px}
+.content{width:400px;padding:0 24px;zoom:var(--k,1);flex:none}
 
-/* Slide themes (background fills the whole screen, so there are no black bars) */
+/* Footer: pinned to the bottom of the screen */
+.foot{flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 20px calc(10px + env(safe-area-inset-bottom));font:400 12px/1.3 var(--sans);color:var(--body);border-top:1px solid rgba(0,0,0,.07)}
+.dark .foot{color:var(--mint-2);border-top-color:rgba(255,255,255,.08)}
+.gold .foot{color:var(--teal);border-top-color:rgba(0,0,0,.1)}
+.foot .pg{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Themes */
 .light{background:var(--cream)} .alt{background:var(--alt)} .dark{background:var(--teal-bg)} .gold{background:var(--gold)}
 
 /* Type */
-.eyebrow{font:500 12.5px/1.2 var(--sans);letter-spacing:2.2px;text-transform:uppercase;color:var(--gold-text);margin:0 0 8px}
-.dark .eyebrow{color:var(--gold)}
-.gold .eyebrow{color:var(--teal)}
-h1,h2{font-family:var(--serif);font-weight:600;color:var(--teal);margin:0;line-height:1.08;text-wrap:balance}
-h2{font-size:33px}
-h1{font-size:46px;line-height:1.04}
+.eyebrow{font:500 12.5px/1.3 var(--sans);letter-spacing:2.2px;text-transform:uppercase;color:var(--gold-text);margin:0 0 10px}
+.dark .eyebrow{color:var(--gold)} .gold .eyebrow{color:var(--teal)}
+h1,h2{font-family:var(--serif);font-weight:600;color:var(--teal);margin:0;line-height:1.06;text-wrap:balance}
+h1{font-size:40px;line-height:1.04}
+h2{font-size:31px}
 .dark h1,.dark h2{color:var(--cream)}
-h3{font:600 17px/1.25 var(--sans);color:var(--teal);margin:0 0 5px}
+h3{font:600 17px/1.3 var(--sans);color:var(--teal);margin:0 0 4px}
 .dark h3{color:var(--cream)}
-p{font:400 16.5px/1.45 var(--sans);color:var(--body);margin:0;text-wrap:pretty}
+p{font:400 16.5px/1.48 var(--sans);color:var(--body);margin:0;text-wrap:pretty}
 .dark p{color:var(--mint)}
-.lead{font-size:18px;line-height:1.45}
-.sm{font-size:15px;line-height:1.42}
+.lead{font-size:18px;line-height:1.48}
+.sm{font-size:15.5px;line-height:1.45}
+.xs{font-size:13.5px;line-height:1.4}
 b,strong{font-weight:600;color:var(--ink)}
 .dark b,.dark strong{color:var(--cream)}
 .gold-h{color:var(--gold)!important}
-.mt-s{margin-top:8px}.mt{margin-top:14px}.mt-l{margin-top:22px}
-.grow{flex:1;min-height:0}
-.center-v{justify-content:center}
-
-/* Footer */
-.foot{position:absolute;left:40px;right:40px;bottom:14px;display:flex;justify-content:space-between;align-items:baseline;gap:20px;font:400 11.5px/1.3 var(--sans);color:var(--body);opacity:.85}
-.dark .foot{color:var(--mint-2)}
-.foot a{color:inherit}
+.serif-q{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.2;color:var(--teal)}
+.dark .serif-q{color:var(--cream)}
+.mt-s{margin-top:8px}.mt{margin-top:16px}.mt-l{margin-top:26px}
 
 /* Building blocks */
-.cols{display:grid;gap:14px}
-.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
-.card{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:13px 15px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
 .dark .card{background:#124744;border-color:#235c58}
 .card.teal{background:var(--teal-bg);border-color:var(--teal-bg)}
 .card.teal h3{color:var(--gold)} .card.teal p{color:var(--mint)} .card.teal b{color:var(--cream)}
-.stat{font:600 46px/1 var(--serif);color:var(--gold)}
+.stat{font:600 44px/1 var(--serif);color:var(--gold)}
 .light .stat,.alt .stat{color:var(--gold-mid)}
-.rule-top{border-top:1px solid var(--rule);padding-top:12px}
-.dark .rule-top{border-color:#2b6662}
-.badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:var(--teal-bg);font:600 13px/1 var(--sans);flex:none}
-.num-serif{font:600 34px/1 var(--serif);color:var(--gold);margin-bottom:6px}
-.accent-left{border-left:3px solid var(--gold-mid);padding-left:14px}
-.dark .accent-left{border-color:var(--gold)}
+.rule{border-top:1px solid var(--rule);padding-top:12px}
+.dark .rule{border-color:#2b6662}
+.accent{border-left:3px solid var(--gold-mid);padding-left:14px}
+.dark .accent{border-color:var(--gold)}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--teal-bg);font:600 14px/1 var(--sans);flex:none}
+.num{font:600 34px/1 var(--serif);color:var(--gold);width:34px;flex:none}
+.row2{display:flex;gap:14px;align-items:flex-start}
+.statrow{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;border-top:1px solid #2b6662;padding:12px 0}
+.light .statrow{border-color:var(--rule)}
+.chip{display:inline-block;font:600 12.5px/1 var(--sans);padding:5px 10px;border-radius:6px}
+.tA{background:#d7e6e3;color:var(--teal)} .tB{background:#e3e9ea;color:#3d5a63} .tC{background:#f3e3c1;color:#6b4b12}
+ul.list{margin:8px 0 0;padding-left:20px;color:var(--body)}
+ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
+.field{font:600 11.5px/1.2 var(--sans);letter-spacing:1.6px;text-transform:uppercase;color:var(--gold-text);margin:10px 0 2px}
+.dark .field{color:var(--gold)}
+.qr{background:var(--cream);border-radius:12px;padding:10px;display:inline-block;line-height:0;flex:none}
+.qr img{width:128px;height:128px;display:block}
 
-/* Tables */
-table{border-collapse:collapse;width:100%;font:400 14.5px/1.35 var(--sans);color:var(--ink)}
-th{font-weight:600;text-align:left;color:var(--teal);background:#e4e0d5;padding:7px 10px;font-size:13.5px}
-td{padding:7px 10px;border-top:1px solid var(--rule);vertical-align:top;color:var(--body)}
-td:first-child{font-weight:600;color:var(--ink)}
-.alt table td{background:var(--paper)}
-
-/* Terms list (investment) */
-.terms{display:grid;grid-template-columns:120px 1fr;column-gap:16px}
-.terms dt{font:600 12.5px/1.3 var(--sans);letter-spacing:1.8px;text-transform:uppercase;color:var(--gold);padding:9px 0;border-top:1px solid #2b6662}
-.terms dd{margin:0;font:400 16px/1.4 var(--sans);color:var(--cream);padding:8px 0;border-top:1px solid #2b6662}
-.terms dd small{display:block;color:var(--mint);font-size:14.5px}
-
-/* Timeline (slide 2) */
-.tl{display:grid;grid-template-columns:96px 1fr;column-gap:16px;align-items:baseline}
-.tl div{border-top:1px solid var(--rule);padding:7px 0}
+/* Timeline */
+.tl{display:grid;grid-template-columns:86px 1fr;column-gap:14px;align-items:baseline}
+.tl>div{border-top:1px solid var(--rule);padding:9px 0}
 .tl .yr{font:600 30px/1 var(--serif);color:var(--gold-mid)}
 
-/* Steps list (slide 4) */
-.steps{display:flex;flex-direction:column;gap:8px}
-.step{display:flex;gap:12px;align-items:flex-start}
-.step h3{margin-bottom:2px}
-
 /* Animation */
-.anim{position:relative;width:330px;height:215px;border-radius:10px;overflow:hidden;flex:none}
+.anim{position:relative;width:352px;height:229px;border-radius:12px;overflow:hidden}
 .anim img,.anim iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 
 /* Map */
-.map{position:relative;width:1360px;height:476px;transform:scale(.588);transform-origin:0 0}
-.map img{width:1360px;height:476px;display:block}
-.map span{position:absolute;font:500 24px/1.2 var(--sans);color:var(--ink);background:var(--cream);padding:2px 8px;border-radius:6px;white-space:nowrap}
-.map .r{text-align:right}
+.mapbox{width:352px;height:123px;position:relative}
+.mapbox img{width:100%;height:100%;display:block}
+.regions{display:grid;grid-template-columns:118px 1fr;column-gap:12px}
+.regions>div{border-top:1px solid var(--rule);padding:8px 0}
+.regions .r{font:600 14px/1.35 var(--sans);color:var(--teal)}
 
 /* Mockups */
-.mock{background:#fff;border:1px solid var(--rule);border-radius:12px;box-shadow:0 8px 24px rgba(15,76,74,.12);overflow:hidden;font-family:var(--sans);color:var(--ink)}
-.mock-bar{display:flex;align-items:center;gap:6px;background:#efece4;padding:7px 12px;border-bottom:1px solid var(--rule)}
-.mock-bar i{width:8px;height:8px;border-radius:50%;background:#d0cabb;display:block}
-.mock-bar span{margin-left:10px;background:#fff;border-radius:6px;padding:2px 10px;font-size:12px;color:var(--body)}
-.mock-body{padding:10px 14px 12px}
-.tabs{display:flex;gap:4px;margin-bottom:8px}
-.tabs span{font-size:12.5px;padding:3px 10px;border-radius:6px;border:1px solid var(--rule);color:var(--body)}
+.mock{background:#fff;border:1px solid var(--rule);border-radius:14px;box-shadow:0 8px 24px rgba(15,76,74,.12);overflow:hidden;color:var(--ink)}
+.mock-bar{display:flex;align-items:center;gap:6px;background:#efece4;padding:8px 12px;border-bottom:1px solid var(--rule)}
+.mock-bar i{width:8px;height:8px;border-radius:50%;background:#d0cabb;display:block;flex:none}
+.mock-bar span{margin-left:8px;background:#fff;border-radius:6px;padding:2px 10px;font-size:12.5px;color:var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mock-body{padding:12px 14px}
+.tabs{display:flex;gap:5px;margin-bottom:9px;flex-wrap:wrap}
+.tabs span{font-size:13px;padding:4px 10px;border-radius:7px;border:1px solid var(--rule);color:var(--body)}
 .tabs .on{background:var(--teal);border-color:var(--teal);color:#fff}
-.search{display:flex;gap:8px;margin-bottom:8px}
-.search div{flex:1;border:1px solid var(--rule);border-radius:7px;padding:5px 10px;font-size:13px;font-style:italic}
-.search div i{font-style:normal}
-.btn{display:inline-block;background:var(--teal);color:#fff;border-radius:7px;padding:5px 12px;font:600 12.5px/1.3 var(--sans);white-space:nowrap}
-.btn.o{background:#fff;color:var(--teal);border:1px solid var(--teal)}
-.res-h{font-size:13px;margin-bottom:4px}
-.res-h b{color:var(--ink)}
-.res-h span{color:var(--body)}
-.row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:14px;border-top:1px solid #ece8de;padding:6px 0}
-.row .id{font-weight:600;font-size:13.5px;line-height:1.2}
-.row .id small{display:block;font-weight:400;color:var(--body);font-size:12px}
-.tier{font-size:12px;font-weight:600;padding:3px 9px;border-radius:6px;white-space:nowrap}
-.tA{background:#d7e6e3;color:var(--teal)} .tB{background:#e3e9ea;color:#3d5a63} .tC{background:#f3e3c1;color:#6b4b12}
-.pp{font-size:12px;color:var(--body);text-align:right;white-space:nowrap}
-.bars{display:flex;gap:2px;margin-top:3px;justify-content:flex-end}
-.bars i{width:9px;height:4px;border-radius:1px;background:#d9d4c7}
+.search{border:1px solid var(--rule);border-radius:8px;padding:7px 10px;font-size:14px;font-style:italic;margin-bottom:8px}
+.search i{font-style:normal;color:var(--body)}
+.btn{display:inline-block;background:var(--teal);color:#fff;border-radius:8px;padding:6px 12px;font:600 13px/1.3 var(--sans);white-space:nowrap;border:1px solid var(--teal)}
+.btn.o{background:#fff;color:var(--teal)}
+.res-h{font-size:14px;margin:10px 0 2px}
+.res{border-top:1px solid #ece8de;padding:9px 0}
+.res .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.res .id{font-weight:600;font-size:14.5px;line-height:1.2}
+.res .id small{display:block;font-weight:400;color:var(--body);font-size:12.5px;line-height:1.6}
+.pp{font-size:12.5px;color:var(--body);text-align:right;white-space:nowrap}
+.bars{display:flex;gap:2px;margin-top:4px;justify-content:flex-end}
+.bars i{width:10px;height:5px;border-radius:1px;background:#d9d4c7}
 .bars i.f{background:var(--teal)}
-.acts{display:flex;gap:6px;padding:2px 0 6px}
-.notice{background:#e1ecea;border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.4;color:var(--ink);margin-bottom:10px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.notice{background:#e1ecea;border-radius:10px;padding:11px 13px;font-size:14px;line-height:1.45;color:var(--ink);margin-bottom:12px}
 .notice b{color:var(--teal)}
-.req{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-top:1px solid #ece8de;padding:7px 0}
-.req .t{font-size:13.5px;font-weight:600}
-.req .t small{display:block;font-weight:400;color:var(--body);font-size:12px}
-.tag{font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:5px;margin-right:6px}
+.req{border-top:1px solid #ece8de;padding:10px 0}
+.req .t{font-size:14.5px;font-weight:600;line-height:1.3}
+.req .t small{display:block;font-weight:400;color:var(--body);font-size:12.5px}
+.req .bot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.tag{font-size:12px;font-weight:600;padding:2px 7px;border-radius:5px;margin-right:6px}
 .urgent{background:#f6ded3;color:#8a3a1e}.std{background:#ecebe5;color:var(--body)}
-.due{font-size:12.5px;font-weight:600;text-align:right;margin-bottom:4px}
+.due{font-size:13.5px;font-weight:600}
 .due.u{color:#8a3a1e}
-.caption{font-size:12.5px;color:var(--body);margin-top:10px}
+.caption{font-size:13px;line-height:1.4;color:var(--body);margin-top:12px}
 
 /* Buttons on slides */
-.cta{display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:#fff;text-decoration:none;border:0;border-radius:999px;padding:10px 20px;font:600 16px/1 var(--sans);cursor:pointer;white-space:nowrap;flex:none}
+.cta{display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:#fff;text-decoration:none;border:0;border-radius:999px;padding:12px 20px;font:600 16px/1 var(--sans);cursor:pointer;white-space:nowrap}
 .dark .cta{background:var(--gold);color:var(--teal-bg)}
 .link{color:inherit}
 .dark .link{color:var(--gold)}
 
-/* Chrome: pager, progress, hint */
+/* Chrome */
 .progress{position:fixed;z-index:5;left:0;top:0;height:3px;background:var(--gold);width:0;transition:width .25s}
-.hint{position:absolute;right:40px;bottom:40px;font:500 13px/1 var(--sans);color:var(--gold);display:flex;align-items:center;gap:6px;animation:nudge 1.6s ease-in-out infinite}
-.hint.gone{display:none}
-@keyframes nudge{50%{transform:translateX(6px)}}
-.toast{position:fixed;z-index:6;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;font:14px/1.3 var(--sans);opacity:0;transition:opacity .3s;pointer-events:none}
+.hint{display:flex;align-items:center;justify-content:center;gap:6px;font:500 13px/1 var(--sans);color:var(--gold);margin-top:28px;animation:nudge 1.6s ease-in-out infinite}
+.hint.gone{visibility:hidden}
+@keyframes nudge{50%{transform:translateY(-5px)}}
+.toast{position:fixed;z-index:6;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;font:14px/1.3 var(--sans);opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 
-/* Portrait: ask to rotate */
-.rotate{display:none;position:fixed;inset:0;z-index:10;background:var(--teal-bg);color:var(--cream);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;gap:18px}
-.rotate svg{width:72px;height:72px;animation:turn 2.4s ease-in-out infinite}
-.rotate h2{color:var(--cream);font-size:30px}
-.rotate p{color:var(--mint);font-size:16px;max-width:300px}
-.rotate button{background:none;border:1px solid var(--mint-2);color:var(--mint);border-radius:999px;padding:9px 18px;font:500 14px/1 var(--sans);margin-top:6px}
+/* Phone held sideways: ask to turn it upright */
+.rotate{display:none;position:fixed;inset:0;z-index:10;background:var(--teal-bg);color:var(--cream);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:12px}
+.rotate svg{width:56px;height:56px;animation:turn 2.4s ease-in-out infinite}
+.rotate h2{color:var(--cream);font-size:28px}
+.rotate p{color:var(--mint);font-size:15px;max-width:420px}
+.rotate button{background:none;border:1px solid var(--mint-2);color:var(--mint);border-radius:999px;padding:9px 18px;font:500 14px/1 var(--sans)}
 .rotate a{color:var(--mint-2);font-size:14px}
-@keyframes turn{0%,20%{transform:rotate(0)}50%,70%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
-@media (orientation:portrait) and (max-width:700px){html:not(.portrait-ok) .rotate{display:flex}}
-@media (prefers-reduced-motion:reduce){.hint,.rotate svg{animation:none}.deck{scroll-behavior:auto}}
+@keyframes turn{0%,20%{transform:rotate(-90deg)}50%,70%{transform:rotate(0)}100%{transform:rotate(-90deg)}}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){html:not(.sideways-ok) .rotate{display:flex}}
+@media (prefers-reduced-motion:reduce){.hint,.rotate svg{animation:none}}
 </style>
 </head>
 <body>
@@ -181,420 +172,429 @@ td:first-child{font-weight:600;color:var(--ink)}
 <main class="deck" id="deck" aria-roledescription="slide deck">
 
 <!-- 1 · Antimicrobial resistance -->
-<section class="slide dark" data-d="1" aria-label="Antimicrobial resistance"><div class="fit"><div class="canvas">
+<section class="slide dark" data-d="1" aria-label="Antimicrobial resistance"><div class="body"><div class="content">
   <div class="eyebrow">Antimicrobial resistance</div>
   <h2>Antibiotics are failing. Resistant infections already kill more than a million people a year.</h2>
-  <div class="cols c3 mt">
-    <div class="card"><div class="stat">1.14m</div><p class="sm mt-s">deaths caused directly by antibiotic-resistant infections in 2021, worldwide</p></div>
-    <div class="card"><div class="stat">39m</div><p class="sm mt-s">deaths forecast from 2025 to 2050. By 2050, more than three every minute</p></div>
-    <div class="card"><div class="stat">400+</div><p class="sm mt-s">resistant bloodstream infections every week in England in 2025, up 17% since 2019</p></div>
+  <div class="mt">
+    <div class="statrow"><div class="stat">1.14m</div><p class="sm">deaths caused directly by antibiotic-resistant infections in 2021, worldwide</p></div>
+    <div class="statrow"><div class="stat">39m</div><p class="sm">deaths forecast from 2025 to 2050. By 2050, more than three every minute</p></div>
+    <div class="statrow"><div class="stat">400+</div><p class="sm">resistant bloodstream infections every week in England in 2025, up 17% since 2019</p></div>
   </div>
-  <p class="mt" style="color:var(--cream)">Every one of us will rely on antibiotics at some point, and the risk rises as we get older.<br>But the infecting bacteria become more resistant with every use…</p>
-  <div class="hint" id="hint">Swipe <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+  <p class="mt" style="color:var(--cream)">Every one of us will rely on antibiotics at some point, and the risk rises as we get older. But the infecting bacteria become more resistant with every use…</p>
+  <div class="hint" id="hint"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 13V3M4 7l4-4 4 4"/></svg>Swipe up to read on</div>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
 <!-- 2 · Nature's answer -->
-<section class="slide light" data-d="2" aria-label="Nature's answer"><div class="fit"><div class="canvas">
+<section class="slide light" data-d="2" aria-label="Nature's answer"><div class="body"><div class="content">
   <div class="eyebrow">Nature’s answer</div>
   <h2>There is a natural antibiotic the West set aside 80 years ago: bacteriophages.</h2>
-  <p class="mt-s">Phages are viruses that infect and kill bacteria. Each kind attacks only its own target bacteria. It leaves human cells alone and spares most of our friendly bacteria.</p>
-  <div class="tl mt">
+  <p class="mt">Phages are viruses that infect and kill bacteria. Each kind attacks only its own target bacteria. It leaves human cells alone and spares most of our friendly bacteria.</p>
+  <div class="tl mt-l">
     <div class="yr">1919</div><div><p class="sm">Félix d’Hérelle first treats patients with phages, in Paris.</p></div>
     <div class="yr">1940s</div><div><p class="sm">Antibiotics arrive. The West sets phages aside; Georgia and Poland keep using them.</p></div>
     <div class="yr">Today</div><div><p class="sm">Phages are coming back, for infections that antibiotics can’t treat alone.</p></div>
   </div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
 <!-- 3 · 10^31 -->
-<section class="slide dark" aria-label="Phages on Earth"><div class="fit"><div class="canvas center-v">
+<section class="slide dark" aria-label="Phages on Earth"><div class="body"><div class="content">
   <div class="eyebrow">Nature’s answer</div>
-  <div style="display:flex;align-items:center;gap:40px">
-    <div class="stat" style="font-size:120px;flex:none">10<sup style="font-size:.5em;vertical-align:.9em">31</sup></div>
-    <div>
-      <h2 style="font-size:36px">phages on Earth</h2>
-      <p class="lead mt-s">About ten million trillion trillion: the most abundant biological entity on the planet. They live in seawater, soil, sewage and our own gut, wherever there are bacteria.</p>
-    </div>
-  </div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+  <div class="stat" style="font-size:110px;line-height:.9">10<sup style="font-size:.5em;vertical-align:.85em">31</sup></div>
+  <h2 class="mt">phages on Earth</h2>
+  <p class="lead mt-s">About ten million trillion trillion: the most abundant biological entity on the planet. They live in seawater, soil, sewage and our own gut, wherever there are bacteria.</p>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 4 · How phage therapy works -->
-<section class="slide dark" data-d="3" aria-label="How a phage kills a bacterium"><div class="fit"><div class="canvas">
-  <div style="display:flex;gap:30px;align-items:stretch;height:100%">
-    <div style="width:330px;flex:none;display:flex;flex-direction:column">
-      <div class="eyebrow">How phage therapy works</div>
-      <h2>How a phage kills a bacterium</h2>
-      <div class="anim" id="anim" style="margin-top:auto"><img src="assets/phage-animation-still.png" alt="Animation: a phage attaches to a bacterium, injects its DNA, and new phages burst out"></div>
-    </div>
-    <div class="steps" style="justify-content:center;gap:12px">
-      <div class="step"><span class="badge">1</span><div><h3>Match</h3><p class="sm">Doctors need to find a phage that kills the patient’s own strain of bacteria.</p></div></div>
-      <div class="step"><span class="badge">2</span><div><h3>Attach and inject</h3><p class="sm">The phage docks onto the bacterium and injects its DNA.</p></div></div>
-      <div class="step"><span class="badge">3</span><div><h3>Multiply</h3><p class="sm">The bacterium is forced to build dozens to hundreds of new phages.</p></div></div>
-      <div class="step"><span class="badge">4</span><div><h3>Burst and repeat</h3><p class="sm">The cell bursts and the new phages hunt the next bacterium. Once their targets are gone, the phages deteriorate.</p></div></div>
-    </div>
-  </div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+<!-- 4 · How a phage kills a bacterium (animation) -->
+<section class="slide dark" data-d="3" aria-label="How a phage kills a bacterium"><div class="body"><div class="content">
+  <div class="eyebrow">How phage therapy works</div>
+  <h1>How a phage kills a bacterium</h1>
+  <div class="anim mt-l" id="anim"><img src="assets/phage-animation-still.png" alt="Animation: a phage attaches to a bacterium, injects its DNA, and new phages burst out"></div>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 5 · Where phages are kept -->
-<section class="slide light" data-d="4" aria-label="Where phages are kept"><div class="fit"><div class="canvas center-v">
+<!-- 5 · Steps -->
+<section class="slide dark" aria-label="The four steps"><div class="body"><div class="content">
+  <div class="eyebrow">How a phage kills a bacterium</div>
+  <div class="stack mt-s" style="gap:18px">
+    <div class="row2"><span class="badge">1</span><div><h3>Match</h3><p class="sm">Doctors need to find a phage that kills the patient’s own strain of bacteria.</p></div></div>
+    <div class="row2"><span class="badge">2</span><div><h3>Attach and inject</h3><p class="sm">The phage docks onto the bacterium and injects its DNA.</p></div></div>
+    <div class="row2"><span class="badge">3</span><div><h3>Multiply</h3><p class="sm">The bacterium is forced to build dozens to hundreds of new phages.</p></div></div>
+    <div class="row2"><span class="badge">4</span><div><h3>Burst and repeat</h3><p class="sm">The cell bursts and the new phages hunt the next bacterium. Once their targets are gone, the phages deteriorate.</p></div></div>
+  </div>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
+
+<!-- 6 · Where phages are kept -->
+<section class="slide light" data-d="4" aria-label="Where phages are kept"><div class="body"><div class="content">
   <div class="eyebrow">Where phages are kept</div>
-  <h1>Labs all over the world collect phages,<br>because they know of their power.</h1>
+  <h1>Labs all over the world collect phages, because they know of their power.</h1>
   <p class="lead mt">They isolate phages from sewage, soil and rivers, and keep them in freezers.</p>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 6 · Map -->
-<section class="slide light" aria-label="Map of example phage collections"><div class="fit"><div class="canvas" style="padding-top:22px">
+<!-- 7 · Map -->
+<section class="slide light" aria-label="Example phage collections"><div class="body"><div class="content">
   <div class="eyebrow">Where phages are kept · examples</div>
-  <div style="position:relative;width:800px;height:280px;margin-top:6px">
-    <div class="map">
-      <img src="assets/world-map.svg" alt="World map with example phage collections marked in gold">
-      <span class="r" style="right:calc(1360px - 600px);top:14px">Exeter · Liverpool · Leicester</span>
-      <span class="r" style="right:calc(1360px - 600px);top:53px">Brussels · Lyon · Wrocław</span>
-      <span style="left:386px;top:95px">Québec</span>
-      <span class="r" style="right:calc(1360px - 330px);top:120px">Pittsburgh</span>
-      <span class="r" style="right:calc(1360px - 190px);top:149px">San Diego</span>
-      <span style="left:240px;top:190px">Houston</span>
-      <span style="left:824px;top:115px">Tbilisi</span>
-      <span class="r" style="right:calc(1360px - 770px);top:180px">Jerusalem</span>
-      <span style="left:1114px;top:154px">Shanghai</span>
-      <span style="left:1226px;top:400px">Sydney</span>
-    </div>
+  <div class="mapbox mt-s"><img src="assets/world-map.svg" alt="World map with example phage collections marked in gold"></div>
+  <div class="regions mt">
+    <div class="r">UK</div><div><p class="sm">Exeter · Liverpool · Leicester</p></div>
+    <div class="r">Europe</div><div><p class="sm">Brussels · Lyon · Wrocław</p></div>
+    <div class="r">North America</div><div><p class="sm">Québec · Pittsburgh · San Diego · Houston</p></div>
+    <div class="r">Georgia and Israel</div><div><p class="sm">Tbilisi · Jerusalem</p></div>
+    <div class="r">Asia-Pacific</div><div><p class="sm">Shanghai · Sydney</p></div>
   </div>
-  <div class="foot"><span>Paradosis · findaphage.com · Examples only; full list on the sources slide</span><span class="pg"></span></div>
-</div></div></section>
+  <p class="caption">Examples only; full list on the sources slides.</p>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 7 · The problem behind the problem -->
-<section class="slide alt" data-d="5" aria-label="The problem behind the problem"><div class="fit"><div class="canvas">
+<!-- 8 · The problem (1/2) -->
+<section class="slide alt" data-d="5" aria-label="The problem behind the problem"><div class="body"><div class="content">
   <div class="eyebrow">The problem behind the problem</div>
-  <h2>But the phages can’t reach the patients who need them.</h2>
-  <div class="cols c4 mt" style="gap:10px">
+  <h1>But the phages can’t reach the patients who need them.</h1>
+  <div class="stack mt-l">
     <div class="card"><h3>They are not searchable</h3><p class="sm">There is no shared catalogue. Most hospitals hold no phages, and UK collections can’t be searched in one place.</p></div>
     <div class="card"><h3>No record travels with them</h3><p class="sm">Each approval needs a phage’s history and test results, put together by hand every time.</p></div>
+  </div>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
+
+<!-- 9 · The problem (2/2) -->
+<section class="slide alt" aria-label="The problem behind the problem, continued"><div class="body"><div class="content">
+  <div class="eyebrow">The problem behind the problem</div>
+  <div class="stack">
     <div class="card"><h3>No credit or payment, just goodwill</h3><p class="sm">Labs test and send phages for strangers’ patients at their own cost, with nothing in return. Requests are made by email through personal contacts.</p></div>
     <div class="card"><h3>Every patient use needs its own approval</h3><p class="sm">The UK has no GMP (medicine-grade) phage production yet, so phages are made abroad, and approved for one patient at a time.</p></div>
   </div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 8 · The cost of the problem -->
-<section class="slide alt" aria-label="The problem in numbers"><div class="fit"><div class="canvas center-v">
+<!-- 10 · In numbers -->
+<section class="slide alt" aria-label="The problem in numbers"><div class="body"><div class="content">
   <div class="eyebrow">The problem behind the problem</div>
-  <div class="cols c2 mt" style="gap:40px">
-    <div class="accent-left">
-      <div class="stat" style="font-size:64px">260 → 15</div>
-      <p class="lead mt-s">One Brussels hospital received 260 requests for phage therapy in five years.<br><b>It could treat only 15 patients.</b></p>
-    </div>
-    <div class="accent-left">
-      <div class="stat" style="font-size:64px">Weeks</div>
-      <p class="lead mt-s">In recent UK cases, the hospital’s own phages went to Belgium (for manufacturing) and back before they could be used. The time went on approvals and paperwork, not lab work.</p>
-    </div>
+  <div class="accent mt-s">
+    <div class="stat" style="font-size:60px">260 → 15</div>
+    <p class="lead mt-s">One Brussels hospital received 260 requests for phage therapy in five years. <b>It could treat only 15 patients.</b></p>
   </div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+  <div class="accent mt-l">
+    <div class="stat" style="font-size:60px">Weeks</div>
+    <p class="lead mt-s">In recent UK cases, the hospital’s own phages went to Belgium (for manufacturing) and back before they could be used. The time went on approvals and paperwork, not lab work.</p>
+  </div>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 9 · What we build -->
-<section class="slide light" data-d="6" aria-label="What we build"><div class="fit"><div class="canvas">
+<!-- 11 · What we build -->
+<section class="slide light" data-d="6" aria-label="What we build"><div class="body"><div class="content">
   <div class="eyebrow">What we build</div>
   <h2>findaphage.com: the right phage, from anywhere, fast</h2>
   <p class="lead mt-s">A digital phage bank. Labs list the phages they hold; clinicians search them all at once.</p>
-  <div class="cols c2 mt" style="gap:12px 28px">
-    <p class="sm"><b>Search three ways:</b> by species or strain, by pasting the genome of the patient’s bacteria, or via an associated disease.</p>
-    <p class="sm"><b>Every result shows</b> who holds the phage, what has been tested on it, and its data passport: the evidence an approver needs.</p>
-    <p class="sm"><b>Then one click:</b> download the passport, order a test on the patient’s strain, or order the phage.</p>
-    <p class="sm"><b>Personalised medicine:</b> a match for one patient’s bacteria, even a rare strain.</p>
+  <div class="stack mt" style="gap:10px">
+    <p class="sm rule"><b>Search three ways:</b> by species or strain, by pasting the genome of the patient’s bacteria, or via an associated disease.</p>
+    <p class="sm rule"><b>Every result shows</b> who holds the phage, what has been tested on it, and its data passport: the evidence an approver needs.</p>
+    <p class="sm rule"><b>Then one click:</b> download the passport, order a test on the patient’s strain, or order the phage.</p>
+    <p class="sm rule"><b>Personalised medicine:</b> a match for one patient’s bacteria, even a rare strain.</p>
   </div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 10 · Search mockup -->
-<section class="slide light" aria-label="Mockup: searching findaphage.com"><div class="fit"><div class="canvas" style="padding-top:20px">
-  <div class="eyebrow">What we build · a search on findaphage.com</div>
-  <div class="mock" style="margin-top:2px">
+<!-- 12 · Search mockup -->
+<section class="slide light" aria-label="Mockup: searching findaphage.com"><div class="body"><div class="content">
+  <div class="eyebrow">What we build · a search</div>
+  <div class="mock">
     <div class="mock-bar"><i></i><i></i><i></i><span>findaphage.com</span></div>
     <div class="mock-body">
       <div class="tabs"><span>Bacteria or strain</span><span class="on">Genome sequence</span><span>Plain words</span></div>
-      <div class="search"><div>Pseudomonas aeruginosa <i>· isolate genome pasted</i></div><span class="btn">Search</span></div>
-      <div class="res-h"><b>14 candidate phages</b> <span>· ranked by evidence against this strain</span></div>
-      <div class="row"><div class="id">PHG-0411<small>Collection A · UK</small></div><span class="tier tA">A · Tested on this strain</span><div class="pp">Passport 7 of 8<div class="bars"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div></div></div>
-      <div class="acts"><span class="btn">Download passport</span><span class="btn o">Order susceptibility test</span><span class="btn o">Order phage</span></div>
-      <div class="row"><div class="id">PHG-1872<small>Collection B · UK</small></div><span class="tier tB">B · Tested on near relatives</span><div class="pp">Passport 5 of 8<div class="bars"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div></div></div>
-      <div class="row"><div class="id">PHG-2290<small>Collection C · France</small></div><span class="tier tC">C · Predicted only</span><div class="pp">Passport 4 of 8<div class="bars"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></div></div></div>
+      <div style="display:flex;gap:8px;align-items:stretch"><div class="search" style="flex:1;margin:0">Pseudomonas aeruginosa <i>· isolate genome pasted</i></div><span class="btn" style="display:flex;align-items:center">Search</span></div>
+      <div class="res-h"><b>14 candidate phages</b> <span style="color:var(--body)">· ranked by evidence against this strain</span></div>
+      <div class="res">
+        <div class="top"><div class="id">PHG-0411<small>Collection A · UK</small></div><div class="pp">Passport 7 of 8<div class="bars"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div></div></div>
+        <span class="chip tA mt-s">A · Tested on this strain</span>
+        <div class="acts"><span class="btn">Download passport</span><span class="btn o">Order susceptibility test</span><span class="btn o">Order phage</span></div>
+      </div>
+      <div class="res">
+        <div class="top"><div class="id">PHG-1872<small>Collection B · UK</small><span class="chip tB">B · Tested on near relatives</span></div><div class="pp">Passport 5 of 8<div class="bars"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div></div></div>
+      </div>
+      <div class="res" style="padding-bottom:0">
+        <div class="top"><div class="id">PHG-2290<small>Collection C · France</small><span class="chip tC">C · Predicted only</span></div><div class="pp">Passport 4 of 8<div class="bars"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></div></div></div>
+      </div>
     </div>
   </div>
-  <div class="foot"><span>Mockup with made-up records · version 1 to be built with partner labs (Citizen Phage Library Exeter, University of Liverpool and UKHSA) in 2027</span><span class="pg"></span></div>
-</div></div></section>
+  <p class="caption">Mockup with made-up records · version 1 to be built with partner labs (Citizen Phage Library Exeter, University of Liverpool and UKHSA) in 2027</p>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 11 · How it works -->
-<section class="slide dark" data-d="7" aria-label="How it works"><div class="fit"><div class="canvas">
+<!-- 13 · How it works -->
+<section class="slide dark" data-d="7" aria-label="How it works"><div class="body"><div class="content">
   <div class="eyebrow">How it works</div>
   <h2>One channel from patient to phage</h2>
-  <div class="cols c4 mt-l" style="gap:12px">
-    <div class="card"><div class="num-serif">1</div><h3>Request</h3><p class="sm">A hospital asks for a match for one patient’s bacteria.</p></div>
-    <div class="card"><div class="num-serif">2</div><h3>Match</h3><p class="sm">findaphage shows suitable phages, each with its passport and test results.</p></div>
-    <div class="card"><div class="num-serif">3</div><h3>Test and supply</h3><p class="sm">The lab that holds the phage tests it on the patient’s strain and supplies it.</p></div>
-    <div class="card"><div class="num-serif">4</div><h3>Approve and pay</h3><p class="sm">The evidence goes to the hospital’s approval. Labs are credited and paid for verified use.</p></div>
+  <div class="stack mt-l" style="gap:16px">
+    <div class="row2"><div class="num">1</div><div><h3>Request</h3><p class="sm">A hospital asks for a match for one patient’s bacteria.</p></div></div>
+    <div class="row2"><div class="num">2</div><div><h3>Match</h3><p class="sm">findaphage shows suitable phages, each with its passport and test results.</p></div></div>
+    <div class="row2"><div class="num">3</div><div><h3>Test and supply</h3><p class="sm">The lab that holds the phage tests it on the patient’s strain and supplies it.</p></div></div>
+    <div class="row2"><div class="num">4</div><div><h3>Approve and pay</h3><p class="sm">The evidence goes to the hospital’s approval. Labs are credited and paid for verified use.</p></div></div>
   </div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 12 · Passport / what we don't do -->
-<section class="slide dark" aria-label="The phage passport, and what we don't do"><div class="fit"><div class="canvas center-v">
+<!-- 14 · Passport / what we don't do -->
+<section class="slide dark" aria-label="The phage passport, and what we don't do"><div class="body"><div class="content">
   <div class="eyebrow">How it works</div>
-  <div class="cols c2 mt" style="gap:36px">
-    <div class="accent-left"><h2 class="gold-h" style="font-size:30px">The phage passport</h2><p class="lead mt-s">A standard, dated record of each phage: where it came from, its genome and safety screen, every test (including the strains it does not kill) and every use.</p></div>
-    <div class="accent-left"><h2 class="gold-h" style="font-size:30px">What we don’t do</h2><p class="lead mt-s">We never hold, make or ship phages. Labs keep ownership of their phages; treatment decisions stay with clinicians and the regulator.</p><p class="lead mt-s"><b>We run the data and the marketplace.</b></p></div>
-  </div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+  <div class="accent mt-s"><h2 class="gold-h" style="font-size:28px">The phage passport</h2><p class="mt-s">A standard, dated record of each phage: where it came from, its genome and safety screen, every test (including the strains it does not kill) and every use.</p></div>
+  <div class="accent mt-l"><h2 class="gold-h" style="font-size:28px">What we don’t do</h2><p class="mt-s">We never hold, make or ship phages. Labs keep ownership of their phages; treatment decisions stay with clinicians and the regulator.</p></div>
+  <p class="serif-q mt-l">We run the data and the marketplace.</p>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 13 · Please share -->
-<section class="slide gold" data-d="8" aria-label="How you can help today"><div class="fit"><div class="canvas center-v">
+<!-- 15 · Please share -->
+<section class="slide gold" data-d="8" aria-label="How you can help today"><div class="body"><div class="content">
   <div class="eyebrow">How you can help today</div>
-  <h1 style="font-size:52px">This will affect everyone.<br>Please share this deck.</h1>
-  <p class="lead mt" style="font-family:var(--serif);font-size:23px;color:var(--teal)">Resistant infections don’t choose their patients.<br>The next one could be you, or someone you love.</p>
-  <div style="display:flex;align-items:center;gap:24px;margin-top:18px">
-    <button class="cta" type="button" data-share><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14"/></svg>Share this deck</button>
-    <p class="sm" style="color:var(--ink)">Forward it to anyone who should see it: clinicians and hospital pharmacists, phage labs and collections, patient groups, and people who invest in health.</p>
+  <h1 style="font-size:44px">This will affect everyone. Please share this deck.</h1>
+  <p class="mt" style="font-family:var(--serif);font-size:22px;line-height:1.25;color:var(--teal)">Resistant infections don’t choose their patients. The next one could be you, or someone you love.</p>
+  <div class="row2 mt-l" style="align-items:center;gap:18px">
+    <div class="qr"><img src="assets/qr-paradosis-net.svg" alt="QR code linking to paradosis.net"></div>
+    <div>
+      <button class="cta" type="button" data-share><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14"/></svg>Share</button>
+      <p class="xs mt-s" style="color:var(--teal);font-weight:600">paradosis.net</p>
+    </div>
   </div>
-  <div class="foot" style="color:var(--teal)"><span>Paradosis · findaphage.com · paradosis.net</span><span class="pg"></span></div>
-</div></div></section>
+  <p class="sm mt" style="color:var(--ink)">Forward it to anyone who should see it: clinicians and hospital pharmacists, phage labs and collections, patient groups, and people who invest in health.</p>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 14 · The market -->
-<section class="slide light" data-d="9" aria-label="The market"><div class="fit"><div class="canvas">
+<!-- 16 · The market -->
+<section class="slide light" data-d="9" aria-label="The market"><div class="body"><div class="content">
   <div class="eyebrow">The market</div>
   <h2>Phage therapy is small today, and growing fast</h2>
-  <div class="mt" style="display:grid;grid-template-columns:150px 190px 1fr;column-gap:20px;align-items:center">
-    <h3 class="rule-top" style="margin:0;align-self:stretch">Treatments for resistant infections</h3><div class="stat rule-top" style="font-size:40px;align-self:stretch">$8.8bn</div><p class="sm rule-top" style="align-self:stretch">in 2025, forecast $12.9bn by 2032. We sell infrastructure into this market, not drugs.</p>
-    <h3 class="rule-top" style="margin:0;align-self:stretch">Phage therapy</h3><div class="stat rule-top" style="font-size:40px;align-self:stretch">$40–130m</div><p class="sm rule-top" style="align-self:stretch">today. Reports disagree on size, but most forecast 16–25% growth a year.</p>
-    <h3 class="rule-top" style="margin:0;align-self:stretch">Our first market</h3><div class="stat rule-top" style="font-size:40px;align-self:stretch;line-height:.95">50–150<br><span style="font-size:28px">UK requests</span></div><p class="sm rule-top" style="align-self:stretch">a year from 2028. In a UKHSA survey, 70 UK clinicians flagged 500–600 patients in 2025 who would have benefited from phage therapy.</p>
+  <div class="mt">
+    <div class="rule mt"><h3 style="font-size:14px;color:var(--body)">Treatments for resistant infections</h3><div class="stat">$8.8bn</div><p class="sm mt-s">in 2025, forecast $12.9bn by 2032. We sell infrastructure into this market, not drugs.</p></div>
+    <div class="rule mt"><h3 style="font-size:14px;color:var(--body)">Phage therapy</h3><div class="stat">$40–130m</div><p class="sm mt-s">today. Reports disagree on size, but most forecast 16–25% growth a year.</p></div>
+    <div class="rule mt"><h3 style="font-size:14px;color:var(--body)">Our first market</h3><div class="stat">50–150 <span style="font-size:28px">UK requests</span></div><p class="sm mt-s">a year from 2028. In a UKHSA survey, 70 UK clinicians flagged 500–600 patients in 2025 who would have benefited from phage therapy.</p></div>
   </div>
-  <div class="foot"><span>Paradosis · findaphage.com · Sources on the last slides</span><span class="pg"></span></div>
-</div></div></section>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 15 · Precedent / beyond human medicine -->
-<section class="slide light" aria-label="A precedent, and beyond human medicine"><div class="fit"><div class="canvas center-v">
+<!-- 17 · Precedent / beyond human medicine -->
+<section class="slide light" aria-label="A precedent, and beyond human medicine"><div class="body"><div class="content">
   <div class="eyebrow">The market</div>
-  <div class="cols c2 mt" style="gap:18px">
-    <div class="card teal" style="padding:20px 22px"><h3 style="font-size:20px">A precedent</h3><p class="lead">CAR-T cell therapy, also made for one patient at a time, went from its first approval in 2017 to about <b>$6bn</b> of sales in 2025.</p></div>
-    <div class="card teal" style="padding:20px 22px"><h3 style="font-size:20px">Beyond human medicine</h3><p class="lead">Animal health is already about <b>half</b> of today’s phage sales. Farms, fish farms and vets face the same problem when an outbreak hits: finding the right phage fast.</p></div>
+  <div class="stack">
+    <div class="card teal" style="padding:20px"><h3 style="font-size:20px">A precedent</h3><p class="lead">CAR-T cell therapy, also made for one patient at a time, went from its first approval in 2017 to about <b>$6bn</b> of sales in 2025.</p></div>
+    <div class="card teal" style="padding:20px"><h3 style="font-size:20px">Beyond human medicine</h3><p class="lead">Animal health is already about <b>half</b> of today’s phage sales. Farms, fish farms and vets face the same problem when an outbreak hits: finding the right phage fast.</p></div>
   </div>
-  <div class="foot"><span>Paradosis · findaphage.com · Sources on the last slides</span><span class="pg"></span></div>
-</div></div></section>
+  <p class="caption">Sources on the last slides.</p>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 16 · Business model -->
-<section class="slide alt" data-d="10" aria-label="Business model"><div class="fit"><div class="canvas">
+<!-- 18 · Business model (1/2) -->
+<section class="slide alt" data-d="10" aria-label="Business model"><div class="body"><div class="content">
   <div class="eyebrow">Business model</div>
   <h2>How findaphage.com earns</h2>
-  <table class="mt">
-    <tr><th style="width:27%">Who</th><th style="width:36%">What they get</th><th>What they pay (proposal)</th></tr>
-    <tr><td>NHS trusts and hospital pharmacies</td><td>A suitable phage and the evidence for approval, fast</td><td><b>£2,500 per fulfilled request:</b> about £1,000 to us, the rest to the labs</td></tr>
-    <tr><td>Phage companies and UK manufacturers</td><td>Documented phages to produce, and their own phages found</td><td><b>£12,000–20,000 a year</b></td></tr>
-    <tr><td>Research and AI groups (later)</td><td>Phage–host data, including the strains a phage doesn’t kill</td><td>A fee per query; contributing labs paid on each use</td></tr>
-    <tr><td>Labs and collections</td><td>Their phages found, credited and paid for</td><td>Nothing: listing is free (model under review)</td></tr>
-  </table>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
-
-<!-- 17 · Why hospitals can pay -->
-<section class="slide alt" aria-label="Why hospitals can pay, and what is still to prove"><div class="fit"><div class="canvas center-v">
-  <div class="eyebrow">Business model</div>
-  <div class="cols c2 mt" style="gap:36px">
-    <div class="accent-left"><h2 style="font-size:30px">Why hospitals can pay</h2><p class="lead mt-s">Isolating a new phage for one patient can cost up to about £10,000. A resistant infection adds about 9 days in hospital and £3,400 per case in England.</p></div>
-    <div class="accent-left"><h2 style="font-size:30px">Still to prove</h2><p class="lead mt-s">All prices are proposals. We test them in interviews with clinicians, pharmacists, labs and phage companies from January 2027.</p></div>
+  <div class="stack mt">
+    <div class="card"><h3>NHS trusts and hospital pharmacies</h3><p class="sm"><b>Get:</b> a suitable phage and the evidence for approval, fast</p><p class="sm mt-s"><b>Pay:</b> £2,500 per fulfilled request: about £1,000 to us, the rest to the labs</p></div>
+    <div class="card"><h3>Phage companies and UK manufacturers</h3><p class="sm"><b>Get:</b> documented phages to produce, and their own phages found</p><p class="sm mt-s"><b>Pay:</b> £12,000–20,000 a year</p></div>
   </div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+  <p class="caption">Prices are proposals.</p>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 18 · Why hasn't this been built -->
-<section class="slide light" data-d="11" aria-label="Who else is there"><div class="fit"><div class="canvas center-v">
+<!-- 18b · Business model (2/2) -->
+<section class="slide alt" aria-label="Business model, continued"><div class="body"><div class="content">
+  <div class="eyebrow">Business model · how findaphage.com earns</div>
+  <div class="stack">
+    <div class="card"><h3>Research and AI groups (later)</h3><p class="sm"><b>Get:</b> phage–host data, including the strains a phage doesn’t kill</p><p class="sm mt-s"><b>Pay:</b> a fee per query; contributing labs paid on each use</p></div>
+    <div class="card"><h3>Labs and collections</h3><p class="sm"><b>Get:</b> their phages found, credited and paid for</p><p class="sm mt-s"><b>Pay:</b> nothing: listing is free (model under review)</p></div>
+  </div>
+  <p class="caption">Prices are proposals.</p>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
+
+<!-- 19 · Why hospitals can pay -->
+<section class="slide alt" aria-label="Why hospitals can pay, and what is still to prove"><div class="body"><div class="content">
+  <div class="eyebrow">Business model</div>
+  <div class="accent mt-s"><h2 style="font-size:30px">Why hospitals can pay</h2><p class="lead mt-s">Isolating a new phage for one patient can cost up to about £10,000. A resistant infection adds about 9 days in hospital and £3,400 per case in England.</p></div>
+  <div class="accent mt-l"><h2 style="font-size:30px">Still to prove</h2><p class="lead mt-s">All prices are proposals. We test them in interviews with clinicians, pharmacists, labs and phage companies from January 2027.</p></div>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
+
+<!-- 20 · Why hasn't this been built -->
+<section class="slide light" data-d="11" aria-label="Who else is there"><div class="body"><div class="content">
   <div class="eyebrow">Who else is there</div>
   <h1>So why hasn’t this been built yet?</h1>
   <p class="lead mt">Too few cases and an untested revenue model, so nobody had a reason to build shared infrastructure.</p>
-  <p class="mt-l accent-left" style="font-family:var(--serif);font-size:26px;line-height:1.2;color:var(--teal);font-weight:600">We don’t compete with phage providers: we make their phages findable, trusted and paid for.</p>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+  <p class="serif-q accent mt-l">We don’t compete with phage providers: we make their phages findable, trusted and paid for.</p>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 19 · Alternatives table -->
-<section class="slide light" aria-label="Alternatives"><div class="fit"><div class="canvas" style="padding-top:22px">
+<!-- 21 · Alternatives (1/2) -->
+<section class="slide light" aria-label="Alternatives"><div class="body"><div class="content">
   <div class="eyebrow">Who else is there</div>
-  <table style="font-size:13.5px">
-    <tr><th style="width:22%">Alternative</th><th style="width:27%">What it does</th><th style="width:29%">What’s missing</th><th>For us</th></tr>
-    <tr><td>Phage Directory</td><td>Non-profit that circulates clinicians’ requests to labs</td><td>No passport for each phage; labs aren’t paid</td><td>Possible partner</td></tr>
-    <tr><td>Phage centres abroad, e.g. Brussels, Tbilisi</td><td>Decades of experience and their own production</td><td>UK patients wait on their capacity; phages travel abroad and back</td><td>Partners and contributors</td></tr>
-    <tr><td>UK phage start-ups</td><td>Their own phage products, from their own libraries</td><td>Until licensed, they too reach patients only as a last resort</td><td>Customers and contributors</td></tr>
-    <tr><td>Phage–host prediction tools</td><td>Predict which phage might kill a strain</td><td>Not where the phage is, who holds it, or its evidence</td><td>Inputs, and data customers</td></tr>
-  </table>
-  <div class="foot"><span>Paradosis · findaphage.com · Based on public information, November 2026</span><span class="pg"></span></div>
-</div></div></section>
+  <div class="stack">
+    <div class="card"><h3>Phage Directory</h3>
+      <div class="field">What it does</div><p class="sm">Non-profit that circulates clinicians’ requests to labs</p>
+      <div class="field">What’s missing</div><p class="sm">No passport for each phage; labs aren’t paid</p>
+      <div class="field">For us</div><p class="sm"><b>Possible partner</b></p></div>
+    <div class="card"><h3>Phage centres abroad, e.g. Brussels, Tbilisi</h3>
+      <div class="field">What it does</div><p class="sm">Decades of experience and their own production</p>
+      <div class="field">What’s missing</div><p class="sm">UK patients wait on their capacity; phages travel abroad and back</p>
+      <div class="field">For us</div><p class="sm"><b>Partners and contributors</b></p></div>
+  </div>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 20 · Investment terms -->
-<section class="slide dark" data-d="12" aria-label="The investment opportunity"><div class="fit"><div class="canvas">
+<!-- 22 · Alternatives (2/2) -->
+<section class="slide light" aria-label="Alternatives, continued"><div class="body"><div class="content">
+  <div class="eyebrow">Who else is there</div>
+  <div class="stack">
+    <div class="card"><h3>UK phage start-ups</h3>
+      <div class="field">What it does</div><p class="sm">Their own phage products, from their own libraries</p>
+      <div class="field">What’s missing</div><p class="sm">Until licensed, they too reach patients only as a last resort</p>
+      <div class="field">For us</div><p class="sm"><b>Customers and contributors</b></p></div>
+    <div class="card"><h3>Phage–host prediction tools</h3>
+      <div class="field">What it does</div><p class="sm">Predict which phage might kill a strain</p>
+      <div class="field">What’s missing</div><p class="sm">Not where the phage is, who holds it, or its evidence</p>
+      <div class="field">For us</div><p class="sm"><b>Inputs, and data customers</b></p></div>
+  </div>
+  <p class="caption">Based on public information, November 2026</p>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
+
+<!-- 23 · Investment terms -->
+<section class="slide dark" data-d="12" aria-label="The investment opportunity"><div class="body"><div class="content">
   <div class="eyebrow">The investment opportunity</div>
   <h2>Raising £250,000 to build findaphage.com</h2>
-  <dl class="terms mt">
-    <dt>Amount</dt><dd>£250,000 in one round<small>no further rounds planned for at least 3 years</small></dd>
-    <dt>Shares</dt><dd>Ordinary shares at £1.5m pre-money</dd>
-    <dt>Tickets</dt><dd>From £3,000 (about 0.2%). Looking for a lead investor (from £25,000)</dd>
-    <dt>SEIS eligible</dt><dd>Investors can claim 50% of their investment back as income tax relief</dd>
-    <dt>Timing</dt><dd>Round in Feb 2027; shares issued before 1 April 2027</dd>
-  </dl>
-  <div class="foot"><span>Capital at risk: see the risk warning on the next slide</span><span class="pg"></span></div>
-</div></div></section>
+  <div class="mt">
+    <div class="rule mt"><div class="field" style="margin-top:0">Amount</div><p style="color:var(--cream)">£250,000 in one round; no further rounds planned for at least 3 years</p></div>
+    <div class="rule mt"><div class="field" style="margin-top:0">Shares</div><p style="color:var(--cream)">Ordinary shares at £1.5m pre-money</p></div>
+    <div class="rule mt"><div class="field" style="margin-top:0">Tickets</div><p style="color:var(--cream)">From £3,000 (about 0.2%). Looking for a lead investor (from £25,000)</p></div>
+    <div class="rule mt"><div class="field" style="margin-top:0">SEIS eligible</div><p style="color:var(--cream)">Investors can claim 50% of their investment back as income tax relief</p></div>
+    <div class="rule mt"><div class="field" style="margin-top:0">Timing</div><p style="color:var(--cream)">Round in Feb 2027; shares issued before 1 April 2027</p></div>
+  </div>
+  <p class="caption" style="color:var(--mint-2)">Capital at risk: see the risk warning on the next slide.</p>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 21 · What the money does -->
-<section class="slide dark" aria-label="What the money does"><div class="fit"><div class="canvas">
+<!-- 24 · What the money does -->
+<section class="slide dark" aria-label="What the money does"><div class="body"><div class="content">
   <div class="eyebrow">The investment opportunity</div>
   <h2>What the money does</h2>
-  <div class="cols c2 mt" style="gap:16px">
+  <div class="stack mt">
     <div class="card"><h3 class="gold-h">Now to Sept 2027</h3><p class="sm">findaphage.com will be online with partner labs’ listing and at least one executed dry run on a past UK case, pricing tests with hospitals. Raising further grant money.</p></div>
     <div class="card"><h3 class="gold-h">From Oct 2027</h3><p class="sm">Fulfilling real-world pilot requests, listen, learn, scale, repeat, go international.</p></div>
   </div>
-  <p class="sm mt-l rule-top" style="color:var(--mint-2)">Early-stage investment is high risk: Paradosis has no revenue yet, you could lose all you invest, and shares are hard to sell. Tax relief depends on HMRC approval and your circumstances. This deck is not an offer or advice.</p>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+  <p class="xs mt-l rule" style="color:var(--mint-2)">Early-stage investment is high risk: Paradosis has no revenue yet, you could lose all you invest, and shares are hard to sell. Tax relief depends on HMRC approval and your circumstances. This deck is not an offer or advice.</p>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 22 · Why now -->
-<section class="slide dark" data-d="13" aria-label="Why now"><div class="fit"><div class="canvas">
+<!-- 25 · Why now -->
+<section class="slide dark" data-d="13" aria-label="Why now"><div class="body"><div class="content">
   <div class="eyebrow">Why now</div>
   <h2>This will be built. The question is when, how, and by whom.</h2>
-  <div class="cols c3 mt" style="gap:22px">
-    <div><h3>The field is moving</h3><p class="sm">The UK regulator (MHRA) set out its thinking on phage therapy in 2025. In Belgium, one consortium had helped treat about 140 patients by mid-2023. The data layer is what’s missing.</p></div>
-    <div><h3>Built in the open</h3><p class="sm">As cases grow, someone will build this. We build it on our values: fairness, collaboration across borders, and patient time first. An open passport standard, with every lab credited and paid.</p></div>
-    <div><h3>This tax year</h3><p class="sm">If the shares qualify for SEIS, investors can claim 50% of their investment back as income tax relief, and pay no capital gains tax on them after three years. Shares are issued before 1 April 2027.</p></div>
+  <div class="stack mt" style="gap:12px">
+    <div class="rule"><h3 class="gold-h">The field is moving</h3><p class="sm">The UK regulator (MHRA) set out its thinking on phage therapy in 2025. In Belgium, one consortium had helped treat about 140 patients by mid-2023. The data layer is what’s missing.</p></div>
+    <div class="rule"><h3 class="gold-h">Built in the open</h3><p class="sm">As cases grow, someone will build this. We build it on our values: fairness, collaboration across borders, and patient time first. An open passport standard, with every lab credited and paid.</p></div>
+    <div class="rule"><h3 class="gold-h">This tax year</h3><p class="sm">If the shares qualify for SEIS, investors can claim 50% of their investment back as income tax relief, and pay no capital gains tax on them after three years. Shares are issued before 1 April 2027.</p></div>
   </div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 23 · Team -->
-<section class="slide dark" aria-label="Team and advisers"><div class="fit"><div class="canvas">
+<!-- 26 · Team -->
+<section class="slide dark" aria-label="Team and advisers"><div class="body"><div class="content">
   <div class="eyebrow">Building with key opinion leaders in UK phage therapy</div>
-  <h2>Who is building it</h2>
-  <div class="cols c2 mt" style="gap:12px 28px">
-    <div class="rule-top"><h3 class="gold-h">Dr Anna-Maria Liebhoff · Founder</h3><p class="sm">Computational biologist and software engineer, PhD in computer science. Postdoc at Johns Hopkins on gut phages; before that Airbus and biotech start-ups.</p></div>
-    <div class="rule-top"><h3 class="gold-h">Prof. Jo Fothergill</h3><p class="sm">University of Liverpool. Phage and clinical adviser; supports our fellowship bid</p></div>
-    <div class="rule-top"><h3 class="gold-h">Prof. Stineke van Houte</h3><p class="sm">Citizen Phage Library, University of Exeter. Supports our fellowship bid</p></div>
-    <div class="rule-top"><h3 class="gold-h">Prof. Mark Sutton</h3><p class="sm">UK Health Security Agency. Planning additional collaboration.</p></div>
+  <div class="stack mt-s" style="gap:12px">
+    <div class="rule"><h3 class="gold-h">Dr Anna-Maria Liebhoff · Founder</h3><p class="sm">Computational biologist and software engineer, PhD in computer science. Postdoc at Johns Hopkins on gut phages; before that Airbus and biotech start-ups.</p></div>
+    <div class="rule"><h3 class="gold-h">Prof. Jo Fothergill</h3><p class="sm">University of Liverpool. Phage and clinical adviser; supports our fellowship bid</p></div>
+    <div class="rule"><h3 class="gold-h">Prof. Stineke van Houte</h3><p class="sm">Citizen Phage Library, University of Exeter. Supports our fellowship bid</p></div>
+    <div class="rule"><h3 class="gold-h">Prof. Mark Sutton</h3><p class="sm">UK Health Security Agency. Planning additional collaboration.</p></div>
   </div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 24 · Exit -->
-<section class="slide alt" data-d="14" aria-label="How investors get their money back"><div class="fit"><div class="canvas">
+<!-- 27 · Exit -->
+<section class="slide alt" data-d="14" aria-label="How investors get their money back"><div class="body"><div class="content">
   <div class="eyebrow">How investors get their money back</div>
-  <h2>The exit</h2>
-  <div class="cols c2 mt" style="gap:16px">
+  <h1>The exit</h1>
+  <div class="stack mt">
     <div class="card"><h3>A sale to a strategic buyer</h3><p class="sm">The most likely route. Buyers would want findaphage’s lab network and its data: diagnostics companies that sequence patients’ bacteria, phage therapy companies and manufacturers, or health-data platforms.</p></div>
     <div class="card"><h3>The timeline</h3><p class="sm">We expect a sale in about 7–10 years, once Paradosis is part of routine phage therapy. To keep SEIS relief, shares must be held for at least 3 years.</p></div>
   </div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 25 · Dividends / team pool -->
-<section class="slide alt" aria-label="Dividends and option pool"><div class="fit"><div class="canvas center-v">
+<!-- 28 · Dividends / team pool -->
+<section class="slide alt" aria-label="Dividends and option pool"><div class="body"><div class="content">
   <div class="eyebrow">How investors get their money back</div>
-  <div class="cols c2 mt" style="gap:36px">
-    <div class="accent-left"><h2 style="font-size:30px">The alternative: dividends</h2><p class="lead mt-s">If the company is profitable and not sold, it can pay shareholders dividends from its profits.</p></div>
-    <div class="accent-left"><h2 style="font-size:30px">For the team</h2><p class="lead mt-s">A small option pool of about 5% will be reserved to hire and keep good people. It would dilute all shareholders equally.</p></div>
-  </div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+  <div class="accent mt-s"><h2 style="font-size:28px">The alternative: dividends</h2><p class="lead mt-s">If the company is profitable and not sold, it can pay shareholders dividends from its profits.</p></div>
+  <div class="accent mt-l"><h2 style="font-size:28px">For the team</h2><p class="lead mt-s">A small option pool of about 5% will be reserved to hire and keep good people. It would dilute all shareholders equally.</p></div>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 26 · Get your ticket -->
-<section class="slide dark" data-d="15" aria-label="Get your ticket"><div class="fit"><div class="canvas center-v">
+<!-- 29 · Get your ticket -->
+<section class="slide dark" data-d="15" aria-label="Get your ticket"><div class="body"><div class="content">
   <div class="eyebrow">Get your ticket</div>
-  <h1 style="font-size:54px">The next patient<br>shouldn’t need luck.</h1>
-  <div style="display:flex;align-items:center;gap:28px;margin-top:22px">
-    <a class="cta" href="mailto:founder@paradosis.net"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>Talk to Anna</a>
+  <h1 style="font-size:46px">The next patient shouldn’t need luck.</h1>
+  <h3 class="mt-l">Talk to Anna</h3>
+  <p class="sm" style="color:var(--cream)">Dr Anna-Maria Liebhoff, founder, Paradosis Ltd</p>
+  <p class="sm"><a class="link" href="mailto:founder@paradosis.net">founder@paradosis.net</a> · findaphage.com</p>
+  <div class="row2 mt" style="align-items:center;gap:18px">
+    <div class="qr"><img src="assets/qr-email-founder.svg" alt="QR code that opens an email to founder@paradosis.net"></div>
     <div>
-      <p style="color:var(--cream)">Dr Anna-Maria Liebhoff, founder, Paradosis Ltd</p>
-      <p><a class="link" href="mailto:founder@paradosis.net">founder@paradosis.net</a> · findaphage.com</p>
+      <a class="cta" href="mailto:founder@paradosis.net"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>Email Anna</a>
+      <p class="xs mt-s" style="color:var(--mint-2)">Scan to get in touch</p>
     </div>
   </div>
-  <p class="sm mt-l">Lead investor wanted. Tickets from about £3,000; shares issued before 1 April 2027.<br>Introductions to NHS microbiologists, hospital pharmacists and phage labs help too.</p>
-  <div class="foot"><span>Paradosis Ltd · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+  <p class="xs mt">Lead investor wanted. Tickets from about £3,000; shares issued before 1 April 2027. Introductions to NHS microbiologists, hospital pharmacists and phage labs help too.</p>
+</div></div><footer class="foot"><span>Paradosis Ltd · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 27 · Appendix -->
-<section class="slide dark" data-d="16" aria-label="Appendix"><div class="fit"><div class="canvas center-v">
+<!-- 30 · Appendix -->
+<section class="slide dark" data-d="16" aria-label="Appendix"><div class="body"><div class="content">
   <div class="eyebrow">Appendix</div>
   <h1>Additional Information</h1>
-  <div style="width:60px;height:2px;background:var(--gold);margin-top:16px"></div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+  <div style="width:60px;height:2px;background:var(--gold);margin-top:18px"></div>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 28 · Where we are (1/2) -->
-<section class="slide light" data-d="17" aria-label="Where we are"><div class="fit"><div class="canvas">
+<!-- 31 · Where we are: done -->
+<section class="slide light" data-d="17" aria-label="Where we are"><div class="body"><div class="content">
   <div class="eyebrow">Where we are</div>
   <h2>From founding to the first paid requests</h2>
-  <div class="cols c2 mt" style="gap:16px">
-    <div class="card"><h3><span class="tier tA">Done</span></h3>
-      <ul class="sm" style="margin:6px 0 0;padding-left:18px;color:var(--body);font-size:14.5px;line-height:1.4">
-        <li>Paradosis Ltd founded, October 2026</li>
-        <li>UKRI Future Leaders Fellowship submitted, with support letters from Liverpool and Exeter</li>
-        <li>Voucher application with the University of Liverpool to build passports for 5 real phages (decision pending)</li>
-        <li>Concept shown in an earlier University of Exeter prototype (TRL 3)</li>
-      </ul></div>
-    <div class="card"><h3><span class="tier tC">Next 6 months</span></h3>
-      <ul class="sm" style="margin:6px 0 0;padding-left:18px;color:var(--body);font-size:14.5px;line-height:1.4">
-        <li>Close the early round</li>
-        <li>Choose the technology for tamper-evident records, collaborating with well-known experts</li>
-        <li>Pricing interviews with hospitals, labs and phage companies</li>
-        <li>A timed dry run on a past UK case with Prof. Fothergill</li>
-        <li>findaphage.com v1, with the first labs listing (Citizen Phage Library and UKHSA)</li>
-      </ul></div>
-  </div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+  <div class="card mt-l"><span class="chip tA">Done</span>
+    <ul class="list">
+      <li>Paradosis Ltd founded, October 2026</li>
+      <li>UKRI Future Leaders Fellowship submitted, with support letters from Liverpool and Exeter</li>
+      <li>Voucher application with the University of Liverpool to build passports for 5 real phages (decision pending)</li>
+      <li>Concept shown in an earlier University of Exeter prototype (TRL 3)</li>
+    </ul></div>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 29 · Where we are (2/2) -->
-<section class="slide light" aria-label="Where we are: 6 to 18 months"><div class="fit"><div class="canvas center-v">
+<!-- 32 · Where we are: next 6 months -->
+<section class="slide light" aria-label="Where we are: next 6 months"><div class="body"><div class="content">
   <div class="eyebrow">Where we are</div>
-  <div class="card" style="max-width:560px;padding:20px 24px"><h3><span class="tier tB">6 to 18 months</span></h3>
-    <ul class="lead" style="margin:8px 0 0;padding-left:20px;color:var(--body);line-height:1.5">
+  <div class="card"><span class="chip tC">Next 6 months</span>
+    <ul class="list">
+      <li>Close the early round</li>
+      <li>Choose the technology for tamper-evident records, collaborating with well-known experts</li>
+      <li>Pricing interviews with hospitals, labs and phage companies</li>
+      <li>A timed dry run on a past UK case with Prof. Fothergill</li>
+      <li>findaphage.com v1, with the first labs listing (Citizen Phage Library and UKHSA)</li>
+    </ul></div>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
+
+<!-- 33 · Where we are: 6 to 18 months -->
+<section class="slide light" aria-label="Where we are: 6 to 18 months"><div class="body"><div class="content">
+  <div class="eyebrow">Where we are</div>
+  <div class="card"><span class="chip tB">6 to 18 months</span>
+    <ul class="list">
       <li>Fellowship decision on 31 July 2027</li>
       <li>If awarded: start in October 2027 with a data curator and graduate placements</li>
       <li>An operations co-director joins</li>
       <li>First paid requests in early 2028</li>
     </ul></div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 30 · Lab view -->
-<section class="slide light" data-d="18" aria-label="Lab view on findaphage.com"><div class="fit"><div class="canvas">
+<!-- 34 · Lab view -->
+<section class="slide light" data-d="18" aria-label="Lab view on findaphage.com"><div class="body"><div class="content">
   <div class="eyebrow">Lab view on findaphage.com</div>
   <h2>Labs list what they hold, and see who is looking</h2>
   <p class="lead mt-s">Listing is free. A lab uploads its spreadsheet, and stays in control.</p>
-  <div class="cols c3 mt" style="gap:22px">
-    <p class="sm"><b>Demand made visible:</b> labs see which searches their phages would have answered, and which missing test would unlock them.</p>
-    <p class="sm"><b>Requests on a clock:</b> each request arrives with the case summary and a response time. The lab accepts or declines.</p>
-    <p class="sm"><b>Credited and paid</b> for every fulfilled request, on verified records only.</p>
+  <div class="stack mt" style="gap:10px">
+    <p class="sm rule"><b>Demand made visible:</b> labs see which searches their phages would have answered, and which missing test would unlock them.</p>
+    <p class="sm rule"><b>Requests on a clock:</b> each request arrives with the case summary and a response time. The lab accepts or declines.</p>
+    <p class="sm rule"><b>Credited and paid</b> for every fulfilled request, on verified records only.</p>
   </div>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 31 · Lab view mockup -->
-<section class="slide light" aria-label="Mockup: lab view"><div class="fit"><div class="canvas" style="padding-top:20px">
+<!-- 35 · Lab view mockup -->
+<section class="slide light" aria-label="Mockup: lab view"><div class="body"><div class="content">
   <div class="eyebrow">Lab view · mockup</div>
-  <div class="mock" style="margin-top:2px">
+  <div class="mock">
     <div class="mock-bar"><i></i><i></i><i></i><span>findaphage.com · Collection A · lab view</span></div>
     <div class="mock-body">
-      <div class="notice"><b>PHG-2017:</b> 3 searches last week would have found this phage<br>Its host range against this strain type was never recorded. Enter it and the phage moves from tier C to tier B. <span class="btn" style="margin-left:6px;padding:3px 10px">Enter host range</span></div>
-      <div style="font-size:13px;font-weight:600;margin-bottom:2px">Open requests</div>
-      <div class="req"><div class="t"><span class="tag urgent">Urgent</span>Phage request · PHG-0411<small>Teaching hospital, UK · pneumonia</small></div><div><div class="due u">6 h left</div><span class="btn">Accept</span> <span class="btn o">Decline</span></div></div>
-      <div class="req"><div class="t"><span class="tag std">Standard</span>Susceptibility test · 4 phages<small>Teaching hospital, UK · lung infection</small></div><div><div class="due">1 day left</div><span class="btn">Accept</span> <span class="btn o">Decline</span></div></div>
+      <div class="notice"><b>PHG-2017:</b> 3 searches last week would have found this phage<br>Its host range against this strain type was never recorded. Enter it and the phage moves from tier C to tier B.<div class="mt-s"><span class="btn">Enter host range</span></div></div>
+      <div style="font-size:14px;font-weight:600">Open requests</div>
+      <div class="req"><div class="t"><span class="tag urgent">Urgent</span>Phage request · PHG-0411<small>Teaching hospital, UK · pneumonia</small></div>
+        <div class="bot"><span class="due u">6 h left</span><span><span class="btn">Accept</span> <span class="btn o">Decline</span></span></div></div>
+      <div class="req" style="padding-bottom:0"><div class="t"><span class="tag std">Standard</span>Susceptibility test · 4 phages<small>Teaching hospital, UK · lung infection</small></div>
+        <div class="bot"><span class="due">1 day left</span><span><span class="btn">Accept</span> <span class="btn o">Decline</span></span></div></div>
     </div>
   </div>
-  <div class="foot"><span>Mockup with made-up records · version 1 to be built with partner labs in 2027</span><span class="pg"></span></div>
-</div></div></section>
+  <p class="caption">Mockup with made-up records · version 1 to be built with partner labs in 2027</p>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 32 · Sources (1/2) -->
-<section class="slide light" data-d="19" aria-label="Sources"><div class="fit"><div class="canvas">
-  <div class="eyebrow">Sources (1 of 2)</div>
-  <ul class="sm" style="margin:4px 0 0;padding-left:18px;color:var(--body);font-size:14.5px;line-height:1.45;columns:2;column-gap:32px">
+<!-- 36 · Sources (1/3) -->
+<section class="slide light" data-d="19" aria-label="Sources"><div class="body"><div class="content">
+  <div class="eyebrow">Sources (1 of 3)</div>
+  <ul class="list">
     <li>Deaths from resistant infections: GRAM study, The Lancet, 2024</li>
     <li>England: UKHSA, ESPAUR report 2025 to 2026, November 2026</li>
     <li>Phage numbers: Mushegian, J Bacteriol 2020; Cobián Güemes et al., Annu Rev Virol 2016</li>
@@ -602,6 +602,13 @@ td:first-child{font-weight:600;color:var(--ink)}
     <li>Belgian patients: Pirnay et al., Nature Microbiology 2024</li>
     <li>UK cases 2019–2023: Citizen Phage Library paper, Microorganisms 2024</li>
     <li>Regulation: MHRA, Regulatory considerations for therapeutic use of bacteriophages in the UK, 2025</li>
+  </ul>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
+
+<!-- 37 · Sources (2/3) -->
+<section class="slide light" aria-label="Sources, continued"><div class="body"><div class="content">
+  <div class="eyebrow">Sources (2 of 3)</div>
+  <ul class="list">
     <li>Costs: Suleman et al., J Med Ethics 2024; Taie et al., 2025</li>
     <li>Resistant-infection treatments: Coherent Market Insights, 2025</li>
     <li>Phage therapy market: VPA Research, LP Information, QYResearch and DIResearch reports, 2025</li>
@@ -610,32 +617,30 @@ td:first-child{font-weight:600;color:var(--ink)}
     <li>SEIS: HMRC helpsheet HS393, 2026</li>
     <li>Our revenue: founder’s scenario model, November 2026</li>
   </ul>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 33 · Sources (2/2) -->
-<section class="slide light" aria-label="Sources: map"><div class="fit"><div class="canvas">
-  <div class="eyebrow">Sources (2 of 2)</div>
-  <p class="lead" style="margin-top:4px"><b>Map, examples only:</b> Citizen Phage Library (Exeter), University of Liverpool, Centre for Phage Research (Leicester), Queen Astrid Military Hospital (Brussels), Hospices Civils de Lyon, Hirszfeld Institute (Wrocław), Eliava Institute (Tbilisi), Israeli Phage Bank (Jerusalem), Félix d’Hérelle Reference Center (Québec), University of Pittsburgh, TAILΦR (Houston), IPATH (San Diego), Phage Australia (Sydney), Shanghai Public Health Clinical Center</p>
+<!-- 38 · Sources (3/3) -->
+<section class="slide light" aria-label="Sources: map"><div class="body"><div class="content">
+  <div class="eyebrow">Sources (3 of 3)</div>
+  <p><b>Map, examples only:</b> Citizen Phage Library (Exeter), University of Liverpool, Centre for Phage Research (Leicester), Queen Astrid Military Hospital (Brussels), Hospices Civils de Lyon, Hirszfeld Institute (Wrocław), Eliava Institute (Tbilisi), Israeli Phage Bank (Jerusalem), Félix d’Hérelle Reference Center (Québec), University of Pittsburgh, TAILΦR (Houston), IPATH (San Diego), Phage Australia (Sydney), Shanghai Public Health Clinical Center</p>
   <p class="sm mt-l">Reading this on a computer? <a class="link" href="index.html?full">Open the full-size slides</a>.</p>
-  <div class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></div>
-</div></div></section>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<div class="rotate" role="dialog" aria-label="Turn your phone sideways">
+<div class="rotate" role="dialog" aria-label="Turn your phone upright">
   <svg viewBox="0 0 64 64" fill="none" stroke="#e9b949" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="6" width="24" height="44" rx="4"/><path d="M29 44h6"/></svg>
-  <h2>Turn your phone sideways</h2>
-  <p>This deck is made to be read in landscape. Swipe left to move through the slides.</p>
-  <button type="button" id="portrait-ok">Read upright anyway</button>
+  <h2>Turn your phone upright</h2>
+  <p>This version of the deck is made to be read with the phone held upright. Swipe up to move through the slides.</p>
+  <button type="button" id="sideways-ok">Read sideways anyway</button>
   <a href="index.html?full">Open the full-size slides</a>
 </div>
 
 <script>
 (function () {
-  var W = 880, H = 400;
+  var COL = 400;           // width of the content column, in CSS px before zoom
   var doc = document.documentElement;
   var deck = document.getElementById('deck');
   var slides = Array.prototype.slice.call(deck.querySelectorAll('.slide'));
@@ -650,26 +655,31 @@ td:first-child{font-weight:600;color:var(--ink)}
     s.setAttribute('aria-roledescription', 'slide');
   });
 
+  // Zoom each slide's content to the screen width; shrink it only if it would not fit the height.
   function fit() {
-    var cs = getComputedStyle(slides[0]);
-    var w = slides[0].clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    var h = slides[0].clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    var s = Math.min(w / W, h / H);
-    doc.style.setProperty('--s', String(s > 0 ? s : 1));
-    deck.scrollLeft = current * deck.clientWidth;
+    slides.forEach(function (s) {
+      var body = s.querySelector('.body');
+      var c = s.querySelector('.content');
+      var cs = getComputedStyle(body);
+      var w = body.clientWidth;
+      var h = body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      c.style.setProperty('--k', '1');
+      var natural = c.offsetHeight;
+      var k = Math.min(w / COL, natural > 0 ? h / natural : 9);
+      c.style.setProperty('--k', String(Math.max(0.5, k)));
+    });
+    deck.scrollTop = current * deck.clientHeight;
   }
 
-  function show(i) {
-    bar.style.width = ((i + 1) / n * 100) + '%';
-  }
+  function show(i) { bar.style.width = ((i + 1) / n * 100) + '%'; }
 
   function go(i, smooth) {
     i = Math.max(0, Math.min(n - 1, i));
-    deck.scrollTo({ left: i * deck.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+    deck.scrollTo({ top: i * deck.clientHeight, behavior: smooth ? 'smooth' : 'auto' });
   }
 
   deck.addEventListener('scroll', function () {
-    var i = Math.round(deck.scrollLeft / Math.max(1, deck.clientWidth));
+    var i = Math.round(deck.scrollTop / Math.max(1, deck.clientHeight));
     if (i !== current) {
       current = i;
       show(i);
@@ -680,14 +690,6 @@ td:first-child{font-weight:600;color:var(--ink)}
       }, 200);
     }
   }, { passive: true });
-
-  // Tap the left/right half to go back/forward (links and buttons keep working).
-  deck.addEventListener('click', function (e) {
-    if (e.target.closest('a,button')) return;
-    var sel = window.getSelection && String(window.getSelection());
-    if (sel) return;
-    go(current + (e.clientX < window.innerWidth / 3 ? -1 : 1), true);
-  });
 
   window.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -703,12 +705,13 @@ td:first-child{font-weight:600;color:var(--ink)}
     if (m && Number(m[1]) - 1 !== current) go(Number(m[1]) - 1, false);
   });
 
-  window.addEventListener('resize', fit);
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
-  window.addEventListener('orientationchange', function () { setTimeout(fit, 250); });
+  var fitTimer = 0;
+  function refit() { clearTimeout(fitTimer); fitTimer = setTimeout(fit, 60); }
+  window.addEventListener('resize', refit);
+  window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
 
-  document.getElementById('portrait-ok').addEventListener('click', function () {
-    doc.classList.add('portrait-ok'); fit();
+  document.getElementById('sideways-ok').addEventListener('click', function () {
+    doc.classList.add('sideways-ok'); fit();
   });
 
   // Share button
@@ -722,7 +725,7 @@ td:first-child{font-weight:600;color:var(--ink)}
       var url = location.origin + '/';
       var data = { title: 'Paradosis · Findaphage', text: 'Antibiotics are failing. Phages could help, if patients can reach them.', url: url };
       if (navigator.share) { navigator.share(data).catch(function () {}); }
-      else if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function () { say('Link copied: ' + url); }, function () { say(url); }); }
+      else if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function () { say('Link copied'); }, function () { say(url); }); }
       else { say(url); }
     });
   });
@@ -736,7 +739,6 @@ td:first-child{font-weight:600;color:var(--ink)}
     f.setAttribute('tabindex', '-1');
     f.setAttribute('title', 'Animation of a phage killing a bacterium');
     f.setAttribute('aria-hidden', 'true');
-    f.setAttribute('loading', 'lazy');
     f.style.pointerEvents = 'none';
     f.src = 'assets/phage-animation.html';
     window.addEventListener('message', function (e) {
@@ -760,7 +762,7 @@ td:first-child{font-weight:600;color:var(--ink)}
   }
   current = start;
   fit();
-  bar.style.width = ((start + 1) / n * 100) + '%';
+  show(start);
   if (start > 0 && hint) hint.classList.add('gone');
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
