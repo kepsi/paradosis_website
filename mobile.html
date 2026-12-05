@@ -26,10 +26,10 @@
 html,body{margin:0;height:100%;background:var(--teal-bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font-family:var(--sans);overflow:hidden}
 
-/* Deck: vertical swipe, one slide per screen */
-.deck{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* Deck: sideways swipe, one slide (page) per screen */
+.deck{position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .deck::-webkit-scrollbar{display:none}
-.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;overflow:hidden;
+.slide{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;overflow:hidden;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 .body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:18px 0 6px}
 .content{width:400px;padding:0 24px;zoom:var(--k,1);flex:none}
@@ -151,7 +151,13 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
 .progress{position:fixed;z-index:5;left:0;top:0;height:3px;background:var(--gold);width:0;transition:width .25s}
 .hint{display:flex;align-items:center;justify-content:center;gap:6px;font:500 13px/1 var(--sans);color:var(--gold);margin-top:28px;animation:nudge 1.6s ease-in-out infinite}
 .hint.gone{visibility:hidden}
-@keyframes nudge{50%{transform:translateY(-5px)}}
+@keyframes nudge{50%{transform:translateX(6px)}}
+/* Page-turn feel where the browser supports scroll-driven animations: the page you leave
+   sinks back and dims a little, the next one comes forward. Pure enhancement. */
+@supports (animation-timeline: view(inline)){
+  .slide>.body,.slide>.foot{animation:page linear both;animation-timeline:view(inline)}
+  @keyframes page{0%{transform:scale(.9);opacity:.35}50%{transform:none;opacity:1}100%{transform:scale(.9);opacity:.35}}
+}
 .toast{position:fixed;z-index:6;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;font:14px/1.3 var(--sans);opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 
@@ -164,7 +170,7 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
 .rotate a{color:var(--mint-2);font-size:14px}
 @keyframes turn{0%,20%{transform:rotate(-90deg)}50%,70%{transform:rotate(0)}100%{transform:rotate(-90deg)}}
 @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){html:not(.sideways-ok) .rotate{display:flex}}
-@media (prefers-reduced-motion:reduce){.hint,.rotate svg{animation:none}}
+@media (prefers-reduced-motion:reduce){.hint,.rotate svg,.slide>.body,.slide>.foot{animation:none!important}}
 </style>
 </head>
 <body>
@@ -181,7 +187,7 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
     <div class="statrow"><div class="stat">400+</div><p class="sm">resistant bloodstream infections every week in England in 2025, up 17% since 2019</p></div>
   </div>
   <p class="mt" style="color:var(--cream)">Every one of us will rely on antibiotics at some point, and the risk rises as we get older. But the infecting bacteria become more resistant with every use…</p>
-  <div class="hint" id="hint"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 13V3M4 7l4-4 4 4"/></svg>Swipe up to read on</div>
+  <div class="hint" id="hint"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg>Swipe to turn the page</div>
 </div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
 <!-- 2 · Nature's answer -->
@@ -633,7 +639,7 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
 <div class="rotate" role="dialog" aria-label="Turn your phone upright">
   <svg viewBox="0 0 64 64" fill="none" stroke="#e9b949" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="6" width="24" height="44" rx="4"/><path d="M29 44h6"/></svg>
   <h2>Turn your phone upright</h2>
-  <p>This version of the deck is made to be read with the phone held upright. Swipe up to move through the slides.</p>
+  <p>This version of the deck is made to be read with the phone held upright. Swipe sideways to turn the pages.</p>
   <button type="button" id="sideways-ok">Read sideways anyway</button>
   <a href="index.html?full">Open the full-size slides</a>
 </div>
@@ -668,18 +674,18 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
       var k = Math.min(w / COL, natural > 0 ? h / natural : 9);
       c.style.setProperty('--k', String(Math.max(0.5, k)));
     });
-    deck.scrollTop = current * deck.clientHeight;
+    deck.scrollLeft = current * deck.clientWidth;
   }
 
   function show(i) { bar.style.width = ((i + 1) / n * 100) + '%'; }
 
   function go(i, smooth) {
     i = Math.max(0, Math.min(n - 1, i));
-    deck.scrollTo({ top: i * deck.clientHeight, behavior: smooth ? 'smooth' : 'auto' });
+    deck.scrollTo({ left: i * deck.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
   }
 
   deck.addEventListener('scroll', function () {
-    var i = Math.round(deck.scrollTop / Math.max(1, deck.clientHeight));
+    var i = Math.round(deck.scrollLeft / Math.max(1, deck.clientWidth));
     if (i !== current) {
       current = i;
       show(i);
@@ -698,6 +704,15 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
     else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) { e.preventDefault(); go(current - 1, true); }
     else if (k === 'Home') { e.preventDefault(); go(0, true); }
     else if (k === 'End') { e.preventDefault(); go(n - 1, true); }
+  });
+
+  // Tap near the left or right edge to turn back or forward, like a reader app.
+  deck.addEventListener('click', function (e) {
+    if (e.target.closest('a,button')) return;
+    if (window.getSelection && String(window.getSelection())) return;
+    var x = e.clientX / window.innerWidth;
+    if (x < 0.25) go(current - 1, true);
+    else if (x > 0.75) go(current + 1, true);
   });
 
   window.addEventListener('hashchange', function () {

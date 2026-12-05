@@ -19,7 +19,7 @@ The deck explains why a searchable, shared catalogue of bacteriophages is needed
 | Who opens it            | What they get                                                    |
 |-------------------------|------------------------------------------------------------------|
 | Computer or tablet      | `index.html`: the original 19 slides at 1920 × 1080, scaled to fit. |
-| Phone                   | `mobile.html`: the same content as 39 slides redesigned for a phone held upright. Crowded slides are split, the text fills the screen width, and readers swipe up to move on. |
+| Phone                   | `mobile.html`: the same content as 39 slides redesigned for a phone held upright. Crowded slides are split, the text fills the screen width, and readers swipe sideways (or tap the screen edges) to turn the pages. |
 
 `index.html` sends phones to `mobile.html`. A phone is a touch screen whose short side is
 540 px or less. A link to `index.html#5` opens the matching phone slide. To see the
