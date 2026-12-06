@@ -97,11 +97,33 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
 
 /* Animation */
 .anim{position:relative;width:352px;height:229px;border-radius:12px;overflow:hidden}
-.anim img,.anim iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.anim img{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.anim .ph-svg{position:absolute;inset:0;width:100%;height:100%;display:block;background:var(--teal-bg)}
+/* The deck's phage animation (inlined, classes prefixed ph-) */
+#anim .ph-a{animation-duration:12s;animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-fill-mode:both}
+#anim .ph-cellA{transform-box:fill-box;transform-origin:center;animation-name:ph-cell}
+#anim .ph-cellB{transform-box:fill-box;transform-origin:center;animation-name:ph-hit}
+#anim .ph-ring{transform-box:fill-box;transform-origin:center;animation-name:ph-ring;animation-timing-function:ease-out}
+#anim .ph-main{animation-name:ph-land}
+#anim .ph-dna{stroke-dasharray:100;animation-name:ph-dna;animation-timing-function:linear}
+#anim .ph-out{animation-name:ph-out}
+#anim .ph-in{animation-name:ph-grow;animation-timing-function:ease-out;animation-delay:var(--d)}
+@keyframes ph-cell{0%{opacity:0;transform:scale(.92)}6%,50%{opacity:1;transform:scale(1)}53%{transform:scale(1.04,.96)}56%{opacity:1;transform:scale(.97,1.04)}58%{opacity:.9;transform:scale(1.03)}62%,100%{opacity:0;transform:scale(1.2)}}
+@keyframes ph-hit{0%{opacity:0;transform:scale(.9)}6%,82%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1.07)}92%,100%{opacity:0;transform:scale(1.18)}}
+@keyframes ph-ring{0%,57%{opacity:0;transform:scale(.6)}60%{opacity:.8;transform:scale(.9)}72%,100%{opacity:0;transform:scale(2)}}
+@keyframes ph-land{0%{opacity:0;transform:translate(640px,-40px) rotate(40deg)}5%{opacity:1}17%,30%{opacity:1;transform:translate(490px,262px) rotate(0deg)}38%,56%{opacity:.45;transform:translate(490px,262px) rotate(0deg)}60%,100%{opacity:0;transform:translate(490px,262px) rotate(0deg)}}
+@keyframes ph-dna{0%,18%{stroke-dashoffset:100;opacity:1}28%{stroke-dashoffset:0;opacity:1}46%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes ph-out{0%,29%{opacity:0;transform:translate(var(--x),var(--y)) rotate(0deg)}30%,57%{opacity:1;transform:translate(var(--x),var(--y)) rotate(0deg)}74%{opacity:1}77%{transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) + var(--dy))) rotate(var(--r))}88%,100%{opacity:0;transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) + var(--dy))) rotate(var(--r))}}
+@keyframes ph-grow{0%,32%{opacity:0;transform:scale(.15)}40%,100%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.anim .ph-svg{display:none}}
 
 /* Map */
-.mapbox{width:352px;height:123px;position:relative}
-.mapbox img{width:100%;height:100%;display:block}
+.map{position:relative;margin:0 -20px;aspect-ratio:1360/476}
+.map img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.map .dot{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--gold-mid)}
+.map .dot::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--gold-mid);animation:pulse 2.4s ease-out infinite;animation-delay:var(--dl,0s)}
+@keyframes pulse{0%{transform:scale(.8);opacity:.9}75%,100%{transform:scale(2.6);opacity:0}}
+.top>.body{align-items:flex-start;padding-top:44px}
 .regions{display:grid;grid-template-columns:118px 1fr;column-gap:12px}
 .regions>div{border-top:1px solid var(--rule);padding:8px 0}
 .regions .r{font:600 14px/1.35 var(--sans);color:var(--teal)}
@@ -161,21 +183,44 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
 .toast{position:fixed;z-index:6;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;font:14px/1.3 var(--sans);opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 
-/* Phone held sideways: ask to turn it upright */
-.rotate{display:none;position:fixed;inset:0;z-index:10;background:var(--teal-bg);color:var(--cream);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:12px}
-.rotate svg{width:56px;height:56px;animation:turn 2.4s ease-in-out infinite}
-.rotate h2{color:var(--cream);font-size:28px}
-.rotate p{color:var(--mint);font-size:15px;max-width:420px}
-.rotate button{background:none;border:1px solid var(--mint-2);color:var(--mint);border-radius:999px;padding:9px 18px;font:500 14px/1 var(--sans)}
-.rotate a{color:var(--mint-2);font-size:14px}
-@keyframes turn{0%,20%{transform:rotate(-90deg)}50%,70%{transform:rotate(0)}100%{transform:rotate(-90deg)}}
-@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){html:not(.sideways-ok) .rotate{display:flex}}
-@media (prefers-reduced-motion:reduce){.hint,.rotate svg,.slide>.body,.slide>.foot{animation:none!important}}
+/* Items that appear one after another (1 s apart) when their slide comes into view */
+.reveal>*{opacity:0;transform:translateY(10px)}
+.slide.on .reveal>*{animation:rise .6s ease-out forwards}
+.slide.on .reveal>*:nth-child(1){animation-delay:.3s}
+.slide.on .reveal>*:nth-child(2){animation-delay:1.3s}
+.slide.on .reveal>*:nth-child(3){animation-delay:2.3s}
+.slide.on .reveal>*:nth-child(4){animation-delay:3.3s}
+.slide.on .reveal>*:nth-child(5){animation-delay:4.3s}
+.slide.on .reveal>*:nth-child(6){animation-delay:5.3s}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* Cover */
+.cover-title{font:700 76px/0.95 var(--serif);color:var(--teal);margin:0;letter-spacing:-.5px}
+.cover-rule{width:64px;height:3px;background:var(--teal);margin:22px 0 18px;border-radius:2px}
+.cover-sub{font:600 28px/1.15 var(--serif);color:var(--teal)}
+.gold .hint{color:var(--teal)}
+
+/* Gold slide variants */
+.gold .rule{border-color:rgba(15,76,74,.28)}
+.gold .field{color:var(--teal)}
+.gold p{color:var(--ink)}
+.gold .caption{color:var(--teal)}
+
+@media (prefers-reduced-motion:reduce){.hint,.slide>.body,.slide>.foot,.map .dot::after{animation:none!important}.reveal>*{opacity:1!important;transform:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
 <main class="deck" id="deck" aria-roledescription="slide deck">
+
+<!-- 0 · Cover -->
+<section class="slide gold" aria-label="Paradosis: reading deck"><div class="body"><div class="content">
+  <div class="eyebrow">Reading deck</div>
+  <h1 class="cover-title">Paradosis</h1>
+  <div class="cover-rule"></div>
+  <div class="cover-sub">SEIS investment opportunity</div>
+  <div class="hint" id="hint" style="justify-content:flex-start;margin-top:48px">Swipe to turn the page <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
 <!-- 1 · Antimicrobial resistance -->
 <section class="slide dark" data-d="1" aria-label="Antimicrobial resistance"><div class="body"><div class="content">
@@ -187,7 +232,6 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
     <div class="statrow"><div class="stat">400+</div><p class="sm">resistant bloodstream infections every week in England in 2025, up 17% since 2019</p></div>
   </div>
   <p class="mt" style="color:var(--cream)">Every one of us will rely on antibiotics at some point, and the risk rises as we get older. But the infecting bacteria become more resistant with every use…</p>
-  <div class="hint" id="hint"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg>Swipe to turn the page</div>
 </div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
 <!-- 2 · Nature's answer -->
@@ -202,25 +246,47 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
   </div>
 </div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 3 · 10^31 -->
-<section class="slide dark" aria-label="Phages on Earth"><div class="body"><div class="content">
-  <div class="eyebrow">Nature’s answer</div>
-  <div class="stat" style="font-size:110px;line-height:.9">10<sup style="font-size:.5em;vertical-align:.85em">31</sup></div>
-  <h2 class="mt">phages on Earth</h2>
-  <p class="lead mt-s">About ten million trillion trillion: the most abundant biological entity on the planet. They live in seawater, soil, sewage and our own gut, wherever there are bacteria.</p>
-</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
-
 <!-- 4 · How a phage kills a bacterium (animation) -->
 <section class="slide dark" data-d="3" aria-label="How a phage kills a bacterium"><div class="body"><div class="content">
   <div class="eyebrow">How phage therapy works</div>
   <h1>How a phage kills a bacterium</h1>
-  <div class="anim mt-l" id="anim"><img src="assets/phage-animation-still.png" alt="Animation: a phage attaches to a bacterium, injects its DNA, and new phages burst out"></div>
+  <div class="anim mt-l" id="anim" role="img" aria-label="Animation: a phage attaches to a bacterium, injects its DNA, and new phages burst out"><img src="assets/phage-animation-still.png" alt=""><svg class="ph-svg" viewBox="0 0 860 560" aria-hidden="true">
+<defs>
+<linearGradient id="ph-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".45" stop-color="#F0C232"/><stop offset="1" stop-color="#B8870F"/></linearGradient>
+<g id="ph-shape">
+<polygon points="0,-108 22.5,-95 22.5,-69 0,-56 -22.5,-69 -22.5,-95" fill="url(#ph-grad)" stroke="#F6F4EE" stroke-width="3" stroke-linejoin="round"/>
+<rect x="-5" y="-56" width="10" height="42" rx="2" fill="#F6F4EE"/>
+<rect x="-13" y="-15" width="26" height="6" rx="2" fill="#F6F4EE"/>
+<path d="M-10 -10 L-24 6 M10 -10 L24 6 M-4 -10 L-10 7 M4 -10 L10 7" stroke="#F6F4EE" stroke-width="3" stroke-linecap="round" fill="none"/>
+</g>
+<g id="bac">
+<rect x="-70" y="-34" width="140" height="68" rx="34" fill="#C8643F" fill-opacity=".22" stroke="#E08A63" stroke-width="4"/>
+<path d="M-38 2 c10 -14 22 12 34 -2 s22 12 36 -2" stroke="#E08A63" stroke-opacity=".55" stroke-width="3" fill="none"/>
+</g>
+</defs>
+<g transform="translate(110 150) rotate(-18)"><g class="ph-a ph-cellB"><use href="#bac"/></g></g>
+<g transform="translate(760 170) rotate(14)"><g class="ph-a ph-cellB"><use href="#bac"/></g></g>
+<g transform="translate(120 500) rotate(8)"><g class="ph-a ph-cellB"><use href="#bac"/></g></g>
+<circle class="ph-a ph-ring" cx="430" cy="350" r="120" fill="none" stroke="#E9B949" stroke-width="4"/>
+<g class="ph-a ph-cellA">
+<rect x="240" y="260" width="380" height="180" rx="90" fill="#C8643F" fill-opacity=".2" stroke="#E08A63" stroke-width="5"/>
+<path d="M300 352 c20 -28 44 22 68 -4 s44 24 70 -2 s46 24 72 -4 s30 20 46 4" stroke="#E08A63" stroke-opacity=".5" stroke-width="4" fill="none"/>
+</g>
+<path class="ph-a ph-dna" pathLength="100" d="M490 266 c-18 20 22 30 2 50 s-26 28 6 44 s22 18 -4 34" stroke="#F0C232" stroke-width="5" stroke-linecap="round" fill="none"/>
+<g class="ph-a ph-out" style="--x:300px;--y:400px;--dx:-190px;--dy:-212px;--r:140deg"><g class="ph-a ph-in" style="--d:0s"><use href="#ph-shape" transform="scale(.42)"/></g></g>
+<g class="ph-a ph-out" style="--x:352px;--y:428px;--dx:-232px;--dy:52px;--r:72deg"><g class="ph-a ph-in" style="--d:.35s"><use href="#ph-shape" transform="scale(.42)"/></g></g>
+<g class="ph-a ph-out" style="--x:405px;--y:398px;--dx:-60px;--dy:-320px;--r:170deg"><g class="ph-a ph-in" style="--d:.7s"><use href="#ph-shape" transform="scale(.42)"/></g></g>
+<g class="ph-a ph-out" style="--x:458px;--y:430px;--dx:150px;--dy:96px;--r:-48deg"><g class="ph-a ph-in" style="--d:1.05s"><use href="#ph-shape" transform="scale(.42)"/></g></g>
+<g class="ph-a ph-out" style="--x:512px;--y:400px;--dx:248px;--dy:-196px;--r:-132deg"><g class="ph-a ph-in" style="--d:1.4s"><use href="#ph-shape" transform="scale(.42)"/></g></g>
+<g class="ph-a ph-out" style="--x:562px;--y:428px;--dx:228px;--dy:72px;--r:-75deg"><g class="ph-a ph-in" style="--d:1.75s"><use href="#ph-shape" transform="scale(.42)"/></g></g>
+<g class="ph-a ph-main"><use href="#ph-shape"/></g>
+</svg></div>
 </div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
 <!-- 5 · Steps -->
 <section class="slide dark" aria-label="The four steps"><div class="body"><div class="content">
   <div class="eyebrow">How a phage kills a bacterium</div>
-  <div class="stack mt-s" style="gap:18px">
+  <div class="stack mt-s reveal" style="gap:18px">
     <div class="row2"><span class="badge">1</span><div><h3>Match</h3><p class="sm">Doctors need to find a phage that kills the patient’s own strain of bacteria.</p></div></div>
     <div class="row2"><span class="badge">2</span><div><h3>Attach and inject</h3><p class="sm">The phage docks onto the bacterium and injects its DNA.</p></div></div>
     <div class="row2"><span class="badge">3</span><div><h3>Multiply</h3><p class="sm">The bacterium is forced to build dozens to hundreds of new phages.</p></div></div>
@@ -228,24 +294,12 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
   </div>
 </div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 6 · Where phages are kept -->
-<section class="slide light" data-d="4" aria-label="Where phages are kept"><div class="body"><div class="content">
+<!-- 6 · Where phages are kept (with map) -->
+<section class="slide light top" data-d="4" aria-label="Where phages are kept"><div class="body"><div class="content">
   <div class="eyebrow">Where phages are kept</div>
   <h1>Labs all over the world collect phages, because they know of their power.</h1>
   <p class="lead mt">They isolate phages from sewage, soil and rivers, and keep them in freezers.</p>
-</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
-
-<!-- 7 · Map -->
-<section class="slide light" aria-label="Example phage collections"><div class="body"><div class="content">
-  <div class="eyebrow">Where phages are kept · examples</div>
-  <div class="mapbox mt-s"><img src="assets/world-map.svg" alt="World map with example phage collections marked in gold"></div>
-  <div class="regions mt">
-    <div class="r">UK</div><div><p class="sm">Exeter · Liverpool · Leicester</p></div>
-    <div class="r">Europe</div><div><p class="sm">Brussels · Lyon · Wrocław</p></div>
-    <div class="r">North America</div><div><p class="sm">Québec · Pittsburgh · San Diego · Houston</p></div>
-    <div class="r">Georgia and Israel</div><div><p class="sm">Tbilisi · Jerusalem</p></div>
-    <div class="r">Asia-Pacific</div><div><p class="sm">Shanghai · Sydney</p></div>
-  </div>
+  <div class="map mt-l" role="img" aria-label="World map with example phage collections marked in gold: Exeter, Liverpool, Leicester, Brussels, Lyon, Wrocław, Tbilisi, Jerusalem, Québec, Pittsburgh, San Diego, Houston, Shanghai, Sydney"><img src="assets/world-map.svg" alt=""><span class="dot" style="left:46.25%;top:20.17%;--dl:0.00s"></span><span class="dot" style="left:46.40%;top:17.86%;--dl:0.37s"></span><span class="dot" style="left:46.91%;top:18.49%;--dl:0.74s"></span><span class="dot" style="left:48.46%;top:19.96%;--dl:1.11s"></span><span class="dot" style="left:48.60%;top:23.95%;--dl:1.48s"></span><span class="dot" style="left:51.99%;top:19.75%;--dl:1.85s"></span><span class="dot" style="left:59.63%;top:27.31%;--dl:2.22s"></span><span class="dot" style="left:56.99%;top:35.08%;--dl:0.19s"></span><span class="dot" style="left:27.43%;top:23.11%;--dl:0.56s"></span><span class="dot" style="left:25.00%;top:28.15%;--dl:0.93s"></span><span class="dot" style="left:20.74%;top:36.76%;--dl:1.30s"></span><span class="dot" style="left:14.71%;top:34.45%;--dl:1.67s"></span><span class="dot" style="left:89.19%;top:87.18%;--dl:2.04s"></span><span class="dot" style="left:80.96%;top:35.50%;--dl:0.01s"></span></div>
   <p class="caption">Examples only; full list on the sources slides.</p>
 </div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
@@ -396,13 +450,6 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
   <p class="caption">Prices are proposals.</p>
 </div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
-<!-- 19 · Why hospitals can pay -->
-<section class="slide alt" aria-label="Why hospitals can pay, and what is still to prove"><div class="body"><div class="content">
-  <div class="eyebrow">Business model</div>
-  <div class="accent mt-s"><h2 style="font-size:30px">Why hospitals can pay</h2><p class="lead mt-s">Isolating a new phage for one patient can cost up to about £10,000. A resistant infection adds about 9 days in hospital and £3,400 per case in England.</p></div>
-  <div class="accent mt-l"><h2 style="font-size:30px">Still to prove</h2><p class="lead mt-s">All prices are proposals. We test them in interviews with clinicians, pharmacists, labs and phage companies from January 2027.</p></div>
-</div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
-
 <!-- 20 · Why hasn't this been built -->
 <section class="slide light" data-d="11" aria-label="Who else is there"><div class="body"><div class="content">
   <div class="eyebrow">Who else is there</div>
@@ -443,17 +490,17 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
 </div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
 <!-- 23 · Investment terms -->
-<section class="slide dark" data-d="12" aria-label="The investment opportunity"><div class="body"><div class="content">
+<section class="slide gold" data-d="12" aria-label="The investment opportunity"><div class="body"><div class="content">
   <div class="eyebrow">The investment opportunity</div>
   <h2>Raising £250,000 to build findaphage.com</h2>
-  <div class="mt">
-    <div class="rule mt"><div class="field" style="margin-top:0">Amount</div><p style="color:var(--cream)">£250,000 in one round; no further rounds planned for at least 3 years</p></div>
-    <div class="rule mt"><div class="field" style="margin-top:0">Shares</div><p style="color:var(--cream)">Ordinary shares at £1.5m pre-money</p></div>
-    <div class="rule mt"><div class="field" style="margin-top:0">Tickets</div><p style="color:var(--cream)">From £3,000 (about 0.2%). Looking for a lead investor (from £25,000)</p></div>
-    <div class="rule mt"><div class="field" style="margin-top:0">SEIS eligible</div><p style="color:var(--cream)">Investors can claim 50% of their investment back as income tax relief</p></div>
-    <div class="rule mt"><div class="field" style="margin-top:0">Timing</div><p style="color:var(--cream)">Round in Feb 2027; shares issued before 1 April 2027</p></div>
+  <div class="mt reveal">
+    <div class="rule mt"><div class="field" style="margin-top:0">Amount</div><p>£250,000 in one round; no further rounds planned for at least 3 years</p></div>
+    <div class="rule mt"><div class="field" style="margin-top:0">Shares</div><p>Ordinary shares at £1.5m pre-money</p></div>
+    <div class="rule mt"><div class="field" style="margin-top:0">Tickets</div><p>From £3,000 (about 0.2%). Looking for a lead investor (from £25,000)</p></div>
+    <div class="rule mt"><div class="field" style="margin-top:0">SEIS eligible</div><p>Investors can claim 50% of their investment back as income tax relief</p></div>
+    <div class="rule mt"><div class="field" style="margin-top:0">Timing</div><p>Round in Feb 2027; shares issued before 1 April 2027</p></div>
   </div>
-  <p class="caption" style="color:var(--mint-2)">Capital at risk: see the risk warning on the next slide.</p>
+  <p class="caption">Capital at risk: see the risk warning on the next slide.</p>
 </div></div><footer class="foot"><span>Paradosis · findaphage.com</span><span class="pg"></span></footer></section>
 
 <!-- 24 · What the money does -->
@@ -636,13 +683,6 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<div class="rotate" role="dialog" aria-label="Turn your phone upright">
-  <svg viewBox="0 0 64 64" fill="none" stroke="#e9b949" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="6" width="24" height="44" rx="4"/><path d="M29 44h6"/></svg>
-  <h2>Turn your phone upright</h2>
-  <p>This version of the deck is made to be read with the phone held upright. Swipe sideways to turn the pages.</p>
-  <button type="button" id="sideways-ok">Read sideways anyway</button>
-  <a href="index.html?full">Open the full-size slides</a>
-</div>
 
 <script>
 (function () {
@@ -653,7 +693,7 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
   var n = slides.length;
   var bar = document.querySelector('.progress');
   var hint = document.getElementById('hint');
-  var current = 0, hashTimer = 0;
+  var current = 0, hashTimer = 0, offTimer = 0;
 
   slides.forEach(function (s, i) {
     var pg = s.querySelector('.pg');
@@ -677,7 +717,16 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
     deck.scrollLeft = current * deck.clientWidth;
   }
 
-  function show(i) { bar.style.width = ((i + 1) / n * 100) + '%'; }
+  function show(i) {
+    bar.style.width = ((i + 1) / n * 100) + '%';
+    slides[i].classList.add('on');
+    // Reset the other pages once the swipe has settled, so their items replay on the next visit
+    // without vanishing while they are still sliding out of view.
+    clearTimeout(offTimer);
+    offTimer = setTimeout(function () {
+      slides.forEach(function (s, j) { if (j !== current) s.classList.remove('on'); });
+    }, 700);
+  }
 
   function go(i, smooth) {
     i = Math.max(0, Math.min(n - 1, i));
@@ -725,9 +774,19 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
   window.addEventListener('resize', refit);
   window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
 
-  document.getElementById('sideways-ok').addEventListener('click', function () {
-    doc.classList.add('sideways-ok'); fit();
-  });
+  // A phone turned sideways gets the full-size deck (index.html) at the matching slide.
+  function isPhone() {
+    return !!(window.matchMedia && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 540);
+  }
+  function toDesktop() {
+    var d = 1;
+    for (var j = current; j >= 0; j--) { var v = slides[j].getAttribute('data-d'); if (v) { d = v; break; } }
+    location.replace('index.html#' + d);
+  }
+  var landscape = window.matchMedia && matchMedia('(orientation: landscape)');
+  if (landscape && landscape.addEventListener) {
+    landscape.addEventListener('change', function (e) { if (e.matches && isPhone()) toDesktop(); });
+  }
 
   // Share button
   var toast = document.getElementById('toast');
@@ -745,26 +804,6 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
     });
   });
 
-  // Phage animation (same embed as the full deck); the still image stays if motion is reduced.
-  var anim = document.getElementById('anim');
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (anim && !reduce) {
-    var f = document.createElement('iframe');
-    f.setAttribute('sandbox', 'allow-scripts');
-    f.setAttribute('tabindex', '-1');
-    f.setAttribute('title', 'Animation of a phage killing a bacterium');
-    f.setAttribute('aria-hidden', 'true');
-    f.style.pointerEvents = 'none';
-    f.src = 'assets/phage-animation.html';
-    window.addEventListener('message', function (e) {
-      if (e.source !== f.contentWindow) return;
-      var d = e.data;
-      if (d && d.type === 'appifact-embed:ready') {
-        f.contentWindow.postMessage({ type: 'appifact-embed:update', t: 0, playing: false, selected: false, props: {} }, '*');
-      }
-    });
-    anim.appendChild(f);
-  }
 
   // Start position: ?d=N (slide N of the full deck) or #N (slide N here).
   var start = 0;
@@ -776,6 +815,7 @@ ul.list li{font:400 15.5px/1.45 var(--sans);margin-bottom:6px}
     start = Math.max(0, Math.min(n - 1, Number(h[1]) - 1));
   }
   current = start;
+  if (landscape && landscape.matches && isPhone()) { toDesktop(); return; }
   fit();
   show(start);
   if (start > 0 && hint) hint.classList.add('gone');

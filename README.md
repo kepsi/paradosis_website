@@ -19,12 +19,13 @@ The deck explains why a searchable, shared catalogue of bacteriophages is needed
 | Who opens it            | What they get                                                    |
 |-------------------------|------------------------------------------------------------------|
 | Computer or tablet      | `index.html`: the original 19 slides at 1920 × 1080, scaled to fit. |
-| Phone                   | `mobile.html`: the same content as 39 slides redesigned for a phone held upright. Crowded slides are split, the text fills the screen width, and readers swipe sideways (or tap the screen edges) to turn the pages. |
+| Phone                   | `mobile.html`: a gold cover and 36 slides redesigned for a phone held upright. Crowded slides are split, some items appear one by one, the text fills the screen width, and readers swipe sideways (or tap the screen edges) to turn the pages. |
 
-`index.html` sends phones to `mobile.html`. A phone is a touch screen whose short side is
-540 px or less. A link to `index.html#5` opens the matching phone slide. To see the
-full-size slides on a phone, open `index.html?full`. `mobile.html` links to it at the end
-and on its "turn your phone upright" screen.
+A phone held upright gets `mobile.html`; turned sideways it gets the full-size slides
+(`index.html`), and it switches back and forth as the phone turns, staying on the matching
+slide. A phone is a touch screen whose short side is 540 px or less. To keep the full-size
+slides on a phone even when upright, open `index.html?full` (`mobile.html` links to it on
+its last slide).
 
 Both pages have `<meta name="robots" content="noindex">`, which keeps them out of search
 results. Anyone with the link can still open them.
@@ -36,8 +37,7 @@ results. Anyone with the link can still open them.
 | `index.html`                      | The full deck, exported as one self-contained HTML file. |
 | `mobile.html`                     | Phone (portrait) version, hand-built. Each slide's content is a 400 px column zoomed to the screen width (and shrunk only if it would not fit the height); the footer sits at the bottom of the screen. |
 | `assets/world-map.svg`            | Map used by `mobile.html` (taken from `index.html`). |
-| `assets/phage-animation.html`     | The "how a phage kills a bacterium" animation, run in a sandboxed frame by `mobile.html`. |
-| `assets/phage-animation-still.png`| Still frame shown when motion is reduced or before the animation loads. |
+| `assets/phage-animation-still.png`| Still frame of the "how a phage kills a bacterium" animation, shown when the phone asks for reduced motion. The animation itself is inlined in `mobile.html`. |
 | `assets/qr-*.svg`                 | The QR codes for paradosis.net and for emailing the founder. |
 | `CNAME`                           | The custom domain (`paradosis.net`) for GitHub Pages. |
 
@@ -52,7 +52,7 @@ browser, open `mobile.html` directly, or use the browser's device toolbar.
 2. **Re-add the two lines under `<meta charset="utf-8">`.** A fresh export drops them.
    Copy them from the previous `index.html` in git (`git show HEAD:index.html | head -6`):
    - `<meta name="robots" content="noindex">`
-   - the short `<script>` that sends phones to `mobile.html`
+   - the short `<script>` that sends phones held upright to `mobile.html`
 3. **Update `mobile.html` to match.** The phone version is written by hand, so text changes in
    the deck have to be made there too. Each phone slide has a `data-d="N"` attribute that marks
    where desktop slide N starts.
