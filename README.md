@@ -53,10 +53,12 @@ browser, open `mobile.html` directly, or use the browser's device toolbar.
    Copy them from the previous `index.html` in git (`git show HEAD:index.html | head -6`):
    - `<meta name="robots" content="noindex">`
    - the short `<script>` that sends phones held upright to `mobile.html`
-3. **Update `mobile.html` to match.** The phone version is written by hand, so text changes in
+3. **Remove the speaker notes.** The export hides them in `data-speaker-notes="…"` attributes,
+   which anyone can read in the page source. Delete those attributes from `index.html`.
+4. **Update `mobile.html` to match.** The phone version is written by hand, so text changes in
    the deck have to be made there too. Each phone slide has a `data-d="N"` attribute that marks
    where desktop slide N starts.
-4. Commit and push to `main`. GitHub Pages redeploys automatically within a minute or two.
+5. Commit and push to `main`. GitHub Pages redeploys automatically within a minute or two.
 
 ## Deployment
 
